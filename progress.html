@@ -7,130 +7,211 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="散打进度">
 <meta name="theme-color" content="#000000">
 <style>
+/* 进度页：黑金沿用武术团 logo；唯一的主角是顶部的「晋级路线」——五章像五个站，过了一站就点亮成金色 */
 :root{
-  --bg:#f5f3f0; --surface:#ffffff; --ink:#1c1a1a; --muted:#6b6461; --line:#e2ddd8;
-  --accent:#8f6400; --accent-soft:#f6ecd2; --red:#b3261e; --red-soft:#fbe9e7;
-  --a:#1f7a52; --a-soft:#e1f1e8; --b:#a56a00; --b-soft:#f8ecd3; --c:#2453a6; --c-soft:#e4ecfa;
-  --f-display:"Noto Serif SC","Songti SC",serif;
+  --bg:#f3f1ee; --surface:#ffffff; --ink:#191717; --muted:#6e6764; --line:#e3ded9; --soft:#efebe7;
+  --gold:#c8961e; --gold-ink:#7a5800; --gold-soft:#f7ecd0;
+  --s1:#3d6fc4; --s1-soft:#e5edfa;
+  --s2:#b07a00; --s2-soft:#f8edd2;
+  --s3:#1f7a52; --s3-soft:#e1f1e8;
+  --red:#b3261e; --red-soft:#fbe9e7;
+  --f-display:"Noto Serif SC","Songti SC","STSong",serif;
   --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --r:14px;
 }
 @media (prefers-color-scheme: dark){:root{
-  --bg:#141212; --surface:#1d1a1a; --ink:#efebe8; --muted:#a39b97; --line:#332e2d;
-  --accent:#e3b341; --accent-soft:#3a2f14; --red:#f2b8b5; --red-soft:#3b1d1b;
-  --a:#5cc792; --a-soft:#173326; --b:#e0a83a; --b-soft:#3a2c12; --c:#8fb3f5; --c-soft:#1b2740; color-scheme:dark}}
+  --bg:#121111; --surface:#1c1a19; --ink:#efebe8; --muted:#a39b97; --line:#2f2b29; --soft:#262321;
+  --gold:#e0b040; --gold-ink:#f0c860; --gold-soft:#3a2f14;
+  --s1:#8fb3f5; --s1-soft:#1b2740; --s2:#e6b04a; --s2-soft:#3a2c12; --s3:#5cc792; --s3-soft:#173326;
+  --red:#f2b8b5; --red-soft:#3b1d1b; color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
 button,input{font:inherit;color:inherit}
-.wrap{max-width:640px;margin:0 auto;padding:16px max(14px,env(safe-area-inset-left,0px)) 60px;display:flex;flex-direction:column;gap:14px}
-header{display:flex;align-items:center;gap:12px;background:#000;border-radius:14px;padding:12px 14px;border-bottom:3px solid #d4a22a}
-header img{height:52px;width:auto;display:block}
-header .t{color:#fff;flex:1;min-width:0}
-header .eb{font-size:11px;letter-spacing:.12em;color:#d4a22a}
-header h1{margin:0;font-family:var(--f-display);font-size:20px;font-weight:700}
-header a{color:#d4a22a;font-size:13px;text-decoration:none;white-space:nowrap}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-input[type=text],input[type=password],input[type=tel]{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 12px;font-size:16px}
-.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--ink);color:var(--bg);font-weight:600;cursor:pointer;white-space:nowrap}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn.small{padding:7px 12px;font-size:13px}
-.hint{color:var(--muted);font-size:13px;margin:6px 0 0}
-.err{color:var(--red);font-size:14px;margin:8px 0 0}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.coachbar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.coachbar b{color:var(--accent)}
-.who{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.who h2{margin:0;font-family:var(--f-display);font-size:24px}
-.now{margin-top:6px;font-size:15px}
-.now b{color:var(--accent)}
-.tabs{display:flex;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);position:sticky;top:8px;z-index:5}
-.tabs button{flex:1;border:0;background:transparent;padding:11px;font-weight:600;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
-.sec{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.sec>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sec>summary::-webkit-details-marker{display:none}
-.sec>summary h3{margin:0;font-size:16px}
-.badge{font-size:12px;border-radius:999px;padding:3px 9px;white-space:nowrap;font-weight:600}
-.pass{background:var(--a-soft);color:var(--a)}
-.todo{background:var(--b-soft);color:var(--b)}
-.free{background:var(--bg);color:var(--muted)}
-.item{border-top:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:7px}
-.item .top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.item .nm{font-size:15px}
-.core{display:inline-block;font-size:11px;background:var(--red-soft);color:var(--red);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
-.std{font-size:13px;color:var(--muted)}
-.pill{font-size:13px;border-radius:999px;padding:2px 10px;white-space:nowrap;border:1px solid var(--line);color:var(--muted)}
-.pill.v1{background:var(--c-soft);color:var(--c);border-color:transparent}
-.pill.v2{background:var(--b-soft);color:var(--b);border-color:transparent}
-.pill.v3,.pill.ok{background:var(--a-soft);color:var(--a);border-color:transparent}
-.seg{display:flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
-.seg button{flex:1;border:0;border-left:1px solid var(--line);background:transparent;padding:8px 4px;font-size:14px;cursor:pointer;min-height:40px}
-.seg button:first-child{border-left:0}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
-.seg.saving{opacity:.55}
-.legend{font-size:13px;color:var(--muted);line-height:1.7}
-.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
-.toast.show{opacity:1}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
+.wrap{max-width:600px;margin:0 auto;padding:12px max(14px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+
+.bar{display:flex;align-items:center;gap:12px;background:#000;color:#fff;border-radius:var(--r);padding:10px 12px 10px 10px;border-bottom:3px solid #d4a22a}
+.bar img{height:44px;width:auto;display:block}
+.bar h1{margin:0;flex:1;font-family:var(--f-display);font-size:19px;font-weight:700;line-height:1.2}
+.bar h1 small{display:block;font-family:var(--f-body);font-size:12px;font-weight:400;color:#d4a22a}
+.bar a{color:#d4a22a;font-size:14px;text-decoration:none;padding:8px 4px}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.find{display:flex;gap:8px}
+.find input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:17px}
+.btn{border:0;border-radius:12px;padding:12px 18px;background:var(--ink);color:var(--bg);font-weight:600;white-space:nowrap;font-size:15px}
+.btn:disabled{opacity:.5}
+.btn.line{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
+.recent{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.recent:empty{display:none}
+.tag{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 13px;font-size:14px}
+.tag[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{color:var(--muted);font-size:13px;margin:8px 0 0}
+.err{color:var(--red);font-size:14px;margin:10px 0 0}
+.coachrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.coachrow b{color:var(--gold-ink)}
+.sub{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.sub .find input{font-size:16px}
+
+.who{display:flex;align-items:center;gap:10px}
+.who h2{margin:0;flex:1;min-width:0;font-family:var(--f-display);font-size:26px;line-height:1.2;overflow-wrap:anywhere}
+.mode{font-size:12px;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.mode.on{background:var(--gold-soft);color:var(--gold-ink)}
+
+.route{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin:18px 0 4px}
+.route::before{content:"";position:absolute;left:10%;right:10%;top:19px;height:4px;border-radius:2px;background:var(--line)}
+.route .fill{position:absolute;left:10%;top:19px;height:4px;border-radius:2px;background:var(--gold);transition:width .5s ease}
+.stop{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;color:var(--muted);font-size:13px}
+.stop .dot{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;background:var(--surface);border:2px solid var(--line);color:var(--muted)}
+.stop.done .dot{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.stop.now .dot{border:3px solid var(--gold);color:var(--ink);box-shadow:0 0 0 5px var(--gold-soft)}
+.stop.now{color:var(--ink);font-weight:600}
+.stop.done{color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){.stop.now .dot{animation:pulse 2.4s ease-in-out infinite}}
+@keyframes pulse{50%{box-shadow:0 0 0 9px var(--gold-soft)}}
+
+.next{margin-top:14px;border-radius:12px;background:var(--soft);padding:12px 14px}
+.next h3{margin:0;font-size:16px}
+.next h3 span{color:var(--gold-ink)}
+.next ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.next li{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:14px}
+.next p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+
+.tabs{display:flex;padding:4px;gap:4px;background:var(--soft);border-radius:12px;position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:5;box-shadow:0 0 0 6px var(--bg)}
+.tabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:10px;font-weight:600;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.list{display:flex;flex-direction:column;gap:10px}
+
+.ch{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;scroll-margin-top:70px}
+.ch>summary{list-style:none;cursor:pointer;padding:13px 14px 12px;display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center}
+.ch>summary::-webkit-details-marker{display:none}
+.ch h3{margin:0;font-size:16px}
+.ch h3::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-3px) rotate(45deg);transition:transform .2s}
+.ch[open] h3::after{transform:translateY(0) rotate(-135deg)}
+.count{font-size:13px;color:var(--muted);white-space:nowrap}
+.count.ok{color:var(--s3);font-weight:600}
+.meter{grid-column:1/-1;display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--soft)}
+.meter i{display:block;height:100%}
+.meter .m1{background:var(--s1)}.meter .m2{background:var(--s2)}.meter .m3{background:var(--s3)}
+
+.row{border-top:1px solid var(--line);padding:11px 14px;display:flex;flex-direction:column;gap:8px}
+.row .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row .nm{flex:1;min-width:0}
+.gate{display:inline-block;font-size:11px;font-weight:600;background:var(--red-soft);color:var(--red);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.std{font-size:13px;color:var(--muted)}
+
+.lvl{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);white-space:nowrap}
+.lvl .pips{display:flex;gap:3px}
+.lvl .pips i{width:9px;height:9px;border-radius:2px;background:var(--soft);border:1px solid var(--line)}
+.lvl.v1{color:var(--s1)}.lvl.v1 .pips i:nth-child(-n+1){background:var(--s1);border-color:var(--s1)}
+.lvl.v2{color:var(--s2)}.lvl.v2 .pips i:nth-child(-n+2){background:var(--s2);border-color:var(--s2)}
+.lvl.v3{color:var(--s3)}.lvl.v3 .pips i{background:var(--s3);border-color:var(--s3)}
+.fitok{font-size:13px;font-weight:600;color:var(--s3);white-space:nowrap}
+.fitno{font-size:13px;color:var(--muted);white-space:nowrap}
+
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-left:1px solid var(--line);background:transparent;padding:9px 2px;font-size:14px;min-height:42px;color:var(--muted)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{color:#fff;font-weight:600}
+.seg button[aria-pressed=true].b0{background:var(--muted)}
+.seg button[aria-pressed=true].b1{background:var(--s1)}
+.seg button[aria-pressed=true].b2{background:var(--s2)}
+.seg button[aria-pressed=true].b3{background:var(--s3)}
+@media (prefers-color-scheme: dark){.seg button[aria-pressed=true]{color:#111}}
+@media (prefers-color-scheme: dark){.tabs button[aria-selected=true]{background:#3a3533}}
+
+.help{font-size:13px;color:var(--muted)}
+.help summary{cursor:pointer;padding:4px 0}
+.help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:8px 0 0;align-items:center}
+.help dt{font-weight:600;color:var(--ink)}
+.help dd{margin:0}
+
+.loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;padding:10px 2px 0}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:20;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <img src="logo.jpg" alt="UTAR Kampar Wushu Club 金宝优大武术团" width="85" height="52">
-    <div class="t"><div class="eb">UTAR 散打</div><h1>新人进度</h1></div>
-    <a href="./">← 手册</a>
+  <header class="bar">
+    <img src="logo.jpg" alt="UTAR Kampar Wushu Club 金宝优大武术团" width="72" height="44">
+    <h1>新人进度<small>UTAR 散打</small></h1>
+    <a href="./">回手册</a>
   </header>
 
-  <div class="card" id="setup" hidden>
+  <div class="panel" id="setup" hidden>
     <b>进度页还没连上记录表。</b>
-    <p class="hint">维护的人需要先部署 Google Apps Script，再把网址填进 progress.html 的 API。做法见维护手册。</p>
+    <p class="note">负责人需要部署 Google Apps Script，再把网址填进 progress.html 的 API。做法见 GitHub 的 README。</p>
   </div>
 
-  <section class="card" id="finder">
-    <form class="row" id="findForm" autocomplete="off">
-      <input type="text" id="nameIn" placeholder="输入名字，例如 Vincent" aria-label="队员名字" enterkeyhint="go">
-      <button class="btn" type="submit">查看</button>
+  <section class="panel" id="finder">
+    <form class="find" id="findForm" autocomplete="off">
+      <input type="text" id="nameIn" placeholder="输入你的名字" aria-label="队员名字" enterkeyhint="search">
+      <button class="btn" type="submit" id="findBtn">查看进度</button>
     </form>
+    <div class="recent" id="recent" aria-label="最近看过"></div>
+    <div class="loading" id="loading" hidden><span class="spin"></span>正在读取进度…</div>
     <p class="err" id="findErr" hidden></p>
-    <div class="chips" id="names" hidden></div>
-    <div id="coachLogin" hidden>
-      <form class="row" id="pinForm" style="margin-top:12px">
-        <input type="password" id="pinIn" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="教练密码" aria-label="教练密码" autocomplete="current-password">
-        <button class="btn" type="submit">进入</button>
+
+    <div class="sub" id="coachLogin" hidden>
+      <form class="find" id="pinForm">
+        <input type="password" id="pinIn" placeholder="教练密码" aria-label="教练密码" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="btn" type="submit">登录</button>
       </form>
-      <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="remember"> 记住这台手机（自己的手机才勾）</label>
+      <label class="note" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="remember"> 记住这台手机（只在自己的手机上勾）</label>
       <p class="err" id="pinErr" hidden></p>
     </div>
-    <form class="row" id="addForm" style="margin-top:12px" hidden autocomplete="off">
-      <input type="text" id="addIn" placeholder="新队员名字" aria-label="新队员名字">
-      <button class="btn ghost" type="submit">＋ 加队员</button>
-    </form>
-    <div class="coachbar" style="margin-top:12px">
-      <span id="coachState">队员只能看进度，教练登录后才能改。</span>
-      <button class="btn ghost small" type="button" id="coachBtn">教练登录</button>
+    <div class="sub" id="coachTools" hidden>
+      <div class="recent" id="team" aria-label="全部队员" style="margin-top:0"></div>
+      <form class="find" id="addForm" autocomplete="off">
+        <input type="text" id="addIn" placeholder="新队员的名字" aria-label="新队员的名字">
+        <button class="btn line" type="submit">加入名单</button>
+      </form>
+    </div>
+    <div class="coachrow">
+      <span id="coachState">队员只能查看。改进度要教练登录。</span>
+      <button class="btn line sm" type="button" id="coachBtn">教练登录</button>
     </div>
   </section>
 
-  <section id="person" hidden>
-    <div class="card">
-      <div class="who"><h2 id="pName"></h2><span class="badge free" id="pMode"></span></div>
-      <div class="now" id="pNow"></div>
-      <div class="hint" id="pFit"></div>
+  <section id="person" hidden style="display:flex;flex-direction:column;gap:14px">
+    <div class="panel">
+      <div class="who">
+        <h2 id="pName"></h2>
+        <span class="mode" id="pMode"></span>
+        <button class="btn line sm" type="button" id="switchBtn">换人</button>
+      </div>
+      <nav class="route" id="route" aria-label="章节进度"></nav>
+      <div class="next" id="next"></div>
     </div>
-    <div class="tabs" role="tablist" style="margin-top:14px">
-      <button role="tab" id="tabTech" aria-selected="true" aria-controls="techList">技术进度</button>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabTech" aria-selected="true" aria-controls="techList">技术</button>
       <button role="tab" id="tabFit" aria-selected="false" aria-controls="fitList">体能测试</button>
     </div>
-    <div id="techList" role="tabpanel" style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
-    <div id="fitList" role="tabpanel" hidden style="display:flex;flex-direction:column;gap:10px;margin-top:12px"></div>
-    <p class="legend" id="legendTech">会做：空练动作正确　会用：打靶或对搭档做得出来，教练确认　实战：sparring 中用出来<br><span class="core">关卡</span> 一章所有关卡都到「会用」或「实战」才算过关。进阶拳法不设关卡。</p>
-    <p class="legend" id="legendFit" hidden>测试达标就记「达标」。本级全部达标 = 可以晋级下一级。标准是参考值，教练可以按个人调整。</p>
+    <div class="list" id="techList" role="tabpanel" aria-labelledby="tabTech"></div>
+    <div class="list" id="fitList" role="tabpanel" aria-labelledby="tabFit" hidden></div>
+
+    <details class="help">
+      <summary>怎么看进度</summary>
+      <dl id="helpTech">
+        <dt><span class="lvl v1"><span class="pips"><i></i><i></i><i></i></span>会做</span></dt><dd>空练动作正确</dd>
+        <dt><span class="lvl v2"><span class="pips"><i></i><i></i><i></i></span>会用</span></dt><dd>打靶或对搭档做得出来，教练确认</dd>
+        <dt><span class="lvl v3"><span class="pips"><i></i><i></i><i></i></span>实战</span></dt><dd>sparring 中用得出来</dd>
+        <dt><span class="gate" style="margin:0">关卡</span></dt><dd>一章的关卡全部到「会用」或「实战」，这一章就过关，可以进下一章。进阶拳法不设关卡。</dd>
+      </dl>
+      <p id="helpFit" hidden style="margin:8px 0 0">每一级的项目全部达标，就可以晋级下一级。标准是参考值，教练可以按个人调整。</p>
+    </details>
   </section>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -141,56 +222,58 @@ const API = "https://script.google.com/macros/s/AKfycbzCuwxEJUjQmsVIxCgYb7qh1GlI
 
 const $ = id => document.getElementById(id);
 const TECH = ["", "会做", "会用", "实战"];
+const SHORT = {"第0章 站架":"站架","第1章 步法":"步法","第2章 拳法":"拳法","第3章 腿法":"腿法","第4章 摔法":"摔法"};
 const store = {
   get(k){ try{ return localStorage.getItem(k) || sessionStorage.getItem(k) || ""; }catch(e){ return ""; } },
   set(k,v,keep){ try{ (keep?localStorage:sessionStorage).setItem(k,v); }catch(e){} },
   del(k){ try{ localStorage.removeItem(k); sessionStorage.removeItem(k); }catch(e){} }
 };
 let pin = store.get("sanda_pin");
-let person = null;   // {name, tech:[], fit:[]}
-let openSet = null;  // 哪些章节是展开的（换人时重设）
+let team = [];
+let person = null;
+let openSet = null;
 
-function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),1800); }
 const ERR = {
-  not_found:"找不到这个名字，检查一下拼写（大小写没关系）。",
-  bad_pin:"密码不对。", locked:"密码错太多次，15 分钟后再试。", no_pin_set:"还没设定教练密码（Apps Script 脚本属性 COACH_PIN）。",
-  exists:"这个名字已经在表里了。", full:"表里已经满 15 人了，请在 Google Sheet 里整理。", bad_name:"名字不能空白。",
-  network:"连不上，检查网络后再试。"
+  not_found:"表里没有这个名字。检查拼写（大小写没关系），或请教练把你加进名单。",
+  bad_pin:"密码不对，再试一次。", locked:"密码错太多次，15 分钟后再试。",
+  no_pin_set:"还没设定教练密码（Apps Script 的脚本属性 COACH_PIN）。",
+  exists:"名单里已经有这个名字。", full:"名单已满 15 人，请在 Google Sheet 里整理。", bad_name:"名字不能空白。",
+  network:"连不上记录表。检查网络后再试。"
 };
-const errText = c => ERR[c] || ("出错了（" + c + "）");
+const errText = c => ERR[c] || ("出错了：" + c);
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),1900); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
-async function apiGet(params){
-  const r = await fetch(API + "?" + new URLSearchParams(params));
-  return r.json();
-}
-async function apiPost(body){
-  const r = await fetch(API, { method:"POST", body: JSON.stringify(Object.assign({pin}, body)) });
-  return r.json();
-}
+async function apiGet(params){ const r = await fetch(API + "?" + new URLSearchParams(params)); return r.json(); }
+async function apiPost(body){ const r = await fetch(API, {method:"POST", body: JSON.stringify(Object.assign({pin}, body))}); return r.json(); }
 
-/* ---------- 教练 ---------- */
-function setCoachUI(names){
-  const on = !!pin;
-  $("coachBtn").textContent = on ? "退出教练" : "教练登录";
-  $("coachState").innerHTML = on ? "<b>教练模式</b>：点按钮直接改进度，自动保存。" : "队员只能看进度，教练登录后才能改。";
-  $("addForm").hidden = !on;
-  $("coachLogin").hidden = true;
-  if (on && names) renderNames(names);
-  if (!on) $("names").hidden = true;
-  if (person) render();
-}
-function renderNames(names){
-  const box=$("names"); box.innerHTML="";
+/* 最近看过（只存在这台手机） */
+function recentList(){ try{ return JSON.parse(store.get("sanda_recent")||"[]"); }catch(e){ return []; } }
+function pushRecent(n){ const l=[n].concat(recentList().filter(x=>x.toLowerCase()!==n.toLowerCase())).slice(0,4); store.set("sanda_recent", JSON.stringify(l), true); }
+function chips(box, names){
+  box.innerHTML = "";
   names.forEach(n=>{
-    const b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=n;
-    b.setAttribute("aria-pressed", person && person.name===n ? "true":"false");
+    const b=document.createElement("button"); b.type="button"; b.className="tag"; b.textContent=n;
+    b.setAttribute("aria-pressed", person && person.name===n ? "true" : "false");
     b.onclick=()=>openPerson(n);
     box.appendChild(b);
   });
-  box.hidden = !names.length;
+}
+function renderPickers(){ chips($("recent"), pin ? [] : recentList()); chips($("team"), team); }
+
+/* 教练 */
+function setCoach(on, names){
+  if (!on){ pin=""; store.del("sanda_pin"); team=[]; }
+  if (names) team = names;
+  $("coachBtn").textContent = pin ? "退出" : "教练登录";
+  $("coachState").innerHTML = pin ? "<b>教练模式</b>：点一下就保存到记录表。" : "队员只能查看。改进度要教练登录。";
+  $("coachTools").hidden = !pin;
+  $("coachLogin").hidden = true;
+  renderPickers();
+  if (person) render();
 }
 $("coachBtn").onclick = () => {
-  if (pin){ pin=""; store.del("sanda_pin"); setCoachUI(); toast("已退出教练模式"); return; }
+  if (pin){ setCoach(false); toast("已退出教练模式"); return; }
   $("coachLogin").hidden = !$("coachLogin").hidden;
   if (!$("coachLogin").hidden) $("pinIn").focus();
 };
@@ -198,117 +281,152 @@ $("pinForm").onsubmit = async e => {
   e.preventDefault();
   const p = $("pinIn").value.trim(); if (!p) return;
   $("pinErr").hidden = true;
+  pin = p;
   try{
-    pin = p;
     const res = await apiPost({action:"login"});
     if (!res.ok){ pin=""; $("pinErr").textContent=errText(res.error); $("pinErr").hidden=false; return; }
     store.set("sanda_pin", p, $("remember").checked);
-    $("pinIn").value="";
-    setCoachUI(res.names);
-    toast("教练模式已开");
+    $("pinIn").value = "";
+    setCoach(true, res.names);
+    showFinder(true);
+    toast("已登录教练模式");
   }catch(err){ pin=""; $("pinErr").textContent=errText("network"); $("pinErr").hidden=false; }
 };
 $("addForm").onsubmit = async e => {
   e.preventDefault();
-  const n=$("addIn").value.trim(); if(!n) return;
+  const n = $("addIn").value.trim(); if (!n) return;
   try{
     const res = await apiPost({action:"add", name:n});
-    if (!res.ok){ toast(errText(res.error)); if(res.error==="bad_pin"){pin="";store.del("sanda_pin");setCoachUI();} return; }
-    $("addIn").value=""; renderNames(res.names); toast("已加入 " + n); openPerson(n);
+    if (!res.ok){ toast(errText(res.error)); if (res.error==="bad_pin") setCoach(false); return; }
+    $("addIn").value=""; team = res.names; renderPickers(); toast("已把 " + n + " 加进名单"); openPerson(n);
   }catch(err){ toast(errText("network")); }
 };
 
-/* ---------- 查看队员 ---------- */
-$("findForm").onsubmit = e => { e.preventDefault(); const n=$("nameIn").value.trim(); if(n) openPerson(n); };
+/* 找人 */
+function showFinder(show){ $("finder").hidden = !show; }
+$("switchBtn").onclick = () => { showFinder(true); $("nameIn").value=""; $("nameIn").focus(); window.scrollTo({top:0}); };
+$("findForm").onsubmit = e => { e.preventDefault(); const n=$("nameIn").value.trim(); if (n) openPerson(n); };
 
 async function openPerson(name){
-  $("findErr").hidden = true;
+  $("findErr").hidden = true; $("loading").hidden = false; $("findBtn").disabled = true;
   try{
     const res = await apiGet({action:"person", name});
-    if (!res.ok){ $("findErr").textContent=errText(res.error); $("findErr").hidden=false; $("person").hidden=true; return; }
+    if (!res.ok){ $("findErr").textContent = errText(res.error); $("findErr").hidden = false; return; }
     person = res; openSet = null;
-    $("nameIn").value = res.name;
-    store.set("sanda_last", res.name, true);
-    document.querySelectorAll("#names .chip").forEach(c=>c.setAttribute("aria-pressed", c.textContent===res.name?"true":"false"));
-    render();
+    pushRecent(res.name); store.set("sanda_last", res.name, true);
+    render(); renderPickers();
     $("person").hidden = false;
-  }catch(err){ $("findErr").textContent=errText("network"); $("findErr").hidden=false; }
+    if (!pin) showFinder(false);
+    $("person").scrollIntoView({block:"start"});
+  }catch(err){ $("findErr").textContent = errText("network"); $("findErr").hidden = false; }
+  finally{ $("loading").hidden = true; $("findBtn").disabled = false; }
 }
 
+/* 计算 */
 function groupBy(list, key){
-  const out=[]; const idx={};
+  const out=[], idx={};
   list.forEach(x=>{ const k=x[key]; if(!(k in idx)){ idx[k]=out.length; out.push({key:k, items:[]}); } out[idx[k]].items.push(x); });
   return out;
 }
-const isChapter = ch => /^第\d+章/.test(ch);
+const isChapter = k => /^第\d+章/.test(k);
 const passed = v => v==="会用" || v==="实战";
+function gateStats(g){ const c=g.items.filter(t=>t.core); return {total:c.length, done:c.filter(t=>passed(t.v)).length}; }
+const chDone = g => { const s=gateStats(g); return s.done>=s.total; };
 
-function chapterStats(g){
-  const core = g.items.filter(t=>t.core);
-  return { total: core.length, done: core.filter(t=>passed(t.v)).length };
+/* 画面 */
+function lvlHTML(v){ const i=TECH.indexOf(v); return '<span class="lvl'+(i>0?' v'+i:'')+'"><span class="pips"><i></i><i></i><i></i></span>'+(v||"未开始")+'</span>'; }
+function meterHTML(items){
+  const n=items.length||1, c=[0,0,0,0]; items.forEach(t=>c[Math.max(0,TECH.indexOf(t.v))]++);
+  return '<div class="meter" aria-hidden="true">'+[3,2,1].map(i=>c[i]?'<i class="m'+i+'" style="width:'+(c[i]/n*100)+'%"></i>':'').join('')+'</div>';
 }
 
 function render(){
   const coach = !!pin;
   $("pName").textContent = person.name;
-  $("pMode").textContent = coach ? "教练模式：可修改" : "只能查看";
+  $("pMode").textContent = coach ? "教练模式" : "只能查看";
+  $("pMode").className = "mode" + (coach ? " on" : "");
 
   const chapters = groupBy(person.tech, "ch");
-  const firstTodo = chapters.find(g => isChapter(g.key) && (s=>s.done<s.total)(chapterStats(g)));
-  $("pNow").innerHTML = firstTodo ? "现在练：<b>" + esc(firstTodo.key) + "</b>" : "<b>所有章节都过关了</b>";
-
+  const main = chapters.filter(g=>isChapter(g.key));
+  const cur = main.find(g=>!chDone(g));
   const levels = groupBy(person.fit, "level");
-  const fitNow = levels.find(g => g.items.some(x=>x.v!=="达标"));
-  $("pFit").textContent = fitNow ? "体能：" + fitNow.key + "（" + fitNow.items.filter(x=>x.v==="达标").length + "/" + fitNow.items.length + " 达标）" : "体能：三级全部达标";
+  const fitCur = levels.find(g=>g.items.some(x=>x.v!=="达标"));
+  if (!openSet){ openSet = new Set(); if (cur) openSet.add("t:"+cur.key); if (fitCur) openSet.add("f:"+fitCur.key); }
 
-  if (!openSet){ openSet = new Set(); if (firstTodo) openSet.add("t:"+firstTodo.key); if (fitNow) openSet.add("f:"+fitNow.key); }
-  const keep = (d,k) => { d.open = openSet.has(k); d.addEventListener("toggle", ()=>{ d.open ? openSet.add(k) : openSet.delete(k); }); };
+  // 晋级路线
+  const route = $("route"); route.innerHTML = '<span class="fill"></span>';
+  const doneCount = cur ? main.indexOf(cur) : main.length;
+  main.forEach((g,i)=>{
+    const b=document.createElement("button"); b.type="button";
+    const state = i<doneCount ? "done" : (g===cur ? "now" : "");
+    b.className = "stop " + state;
+    b.innerHTML = '<span class="dot">'+(state==="done"?"✓":i)+'</span>'+esc(SHORT[g.key]||g.key);
+    b.setAttribute("aria-label", g.key + (state==="done"?"，已过关":state==="now"?"，现在练":""));
+    b.onclick = ()=>{
+      showTab("tech"); openSet.add("t:"+g.key); render();
+      const el=document.querySelector('[data-k="t:'+CSS.escape(g.key)+'"]'); if (el) el.scrollIntoView({behavior:"smooth",block:"start"});
+    };
+    route.appendChild(b);
+  });
+  const span = main.length>1 ? 80/(main.length-1) : 0;
+  route.querySelector(".fill").style.width = (Math.min(doneCount, main.length-1) * span) + "%";
+
+  // 下一步
+  const fitLine = '体能测试：' + (fitCur ? esc(fitCur.key)+'，达标 '+fitCur.items.filter(x=>x.v==="达标").length+'/'+fitCur.items.length : '三级全部达标');
+  if (cur){
+    const s = gateStats(cur);
+    const todo = cur.items.filter(t=>t.core && !passed(t.v));
+    $("next").innerHTML = '<h3>现在练：<span>'+esc(cur.key)+'</span></h3>'
+      + '<p>关卡 '+s.done+'/'+s.total+'。把下面这些练到「会用」，这一章就过关：</p>'
+      + '<ul>'+todo.map(t=>'<li>'+esc(t.name)+'</li>').join('')+'</ul>'
+      + '<p>'+fitLine+'</p>';
+  } else {
+    $("next").innerHTML = '<h3>五章全部过关</h3><p>继续练进阶拳法，把动作练到「实战」。</p><p>'+fitLine+'</p>';
+  }
 
   // 技术
-  const tl = $("techList"); tl.innerHTML = "";
+  const tl=$("techList"); tl.innerHTML="";
   chapters.forEach(g=>{
-    const s = chapterStats(g);
-    const d = document.createElement("details"); d.className="sec";
-    keep(d, "t:"+g.key);
-    const badge = !isChapter(g.key) ? '<span class="badge free">不设关卡</span>'
-      : s.done>=s.total ? '<span class="badge pass">过关 ' + s.done + '/' + s.total + '</span>'
-      : '<span class="badge todo">关卡 ' + s.done + '/' + s.total + '</span>';
-    d.innerHTML = '<summary><h3>' + esc(g.key) + '</h3>' + badge + '</summary>';
-    g.items.forEach(t=>{
-      const it = document.createElement("div"); it.className="item";
-      const lvl = TECH.indexOf(t.v);
-      it.innerHTML = '<div class="top"><span class="nm">' + esc(t.name) + (t.core?'<span class="core">关卡</span>':'') + '</span>'
-        + (coach ? '' : '<span class="pill' + (lvl>0?' v'+lvl:'') + '">' + (t.v||"未开始") + '</span>') + '</div>';
-      if (coach) it.appendChild(seg(["未开始","会做","会用","实战"], lvl<0?0:lvl, i=>save("tech", t, TECH[i])));
-      d.appendChild(it);
-    });
-    tl.appendChild(d);
+    const chap = isChapter(g.key), s = gateStats(g), ok = chap && s.done>=s.total;
+    const cnt = !chap ? '练过 '+g.items.filter(t=>t.v).length+'/'+g.items.length : ok ? '已过关' : '关卡 '+s.done+'/'+s.total;
+    tl.appendChild(section("t:"+g.key, g.key, cnt, ok, meterHTML(g.items), g.items.map(t=>{
+      const r=document.createElement("div"); r.className="row";
+      r.innerHTML='<div class="top"><span class="nm">'+esc(t.name)+(t.core?'<span class="gate">关卡</span>':'')+'</span>'+(coach?'':lvlHTML(t.v))+'</div>';
+      if (coach) r.appendChild(seg(["未开始","会做","会用","实战"], Math.max(0,TECH.indexOf(t.v)), i=>save("tech",t,TECH[i])));
+      return r;
+    })));
   });
 
   // 体能
-  const fl = $("fitList"); fl.innerHTML = "";
+  const fl=$("fitList"); fl.innerHTML="";
   levels.forEach(g=>{
-    const done = g.items.filter(x=>x.v==="达标").length;
-    const d = document.createElement("details"); d.className="sec";
-    keep(d, "f:"+g.key);
-    d.innerHTML = '<summary><h3>' + esc(g.key) + '</h3>' + (done===g.items.length ? '<span class="badge pass">可晋级 ' : '<span class="badge todo">达标 ') + done + '/' + g.items.length + '</span></summary>';
-    g.items.forEach(f=>{
-      const it = document.createElement("div"); it.className="item";
-      it.innerHTML = '<div class="top"><span class="nm">' + esc(f.item) + '</span>'
-        + (coach ? '' : '<span class="pill' + (f.v==="达标"?' ok':'') + '">' + (f.v||"未达标") + '</span>') + '</div>'
-        + '<div class="std">标准：' + esc(f.std) + '</div>';
-      if (coach) it.appendChild(seg(["未达标","达标"], f.v==="达标"?1:0, i=>save("fit", f, i?"达标":"")));
-      d.appendChild(it);
-    });
-    fl.appendChild(d);
+    const n=g.items.filter(x=>x.v==="达标").length, ok=n===g.items.length;
+    const meter='<div class="meter" aria-hidden="true">'+(n?'<i class="m3" style="width:'+(n/g.items.length*100)+'%"></i>':'')+'</div>';
+    fl.appendChild(section("f:"+g.key, g.key, ok?'可以晋级':'达标 '+n+'/'+g.items.length, ok, meter, g.items.map(f=>{
+      const r=document.createElement("div"); r.className="row";
+      r.innerHTML='<div class="top"><span class="nm">'+esc(f.item)+'</span>'+(coach?'':(f.v==="达标"?'<span class="fitok">✓ 达标</span>':'<span class="fitno">未达标</span>'))+'</div><div class="std">'+esc(f.std)+'</div>';
+      if (coach) r.appendChild(seg(["未达标","达标"], f.v==="达标"?1:0, i=>save("fit",f,i?"达标":""), [0,3]));
+      return r;
+    })));
   });
 }
 
-function seg(labels, cur, onPick){
+function section(key, title, count, ok, meter, rows){
+  const d=document.createElement("details"); d.className="ch"; d.dataset.k=key;
+  d.open = openSet.has(key);
+  d.innerHTML='<summary><h3>'+esc(title)+'</h3><span class="count'+(ok?' ok':'')+'">'+count+'</span>'+meter+'</summary>';
+  rows.forEach(r=>d.appendChild(r));
+  d.addEventListener("toggle", ()=>{ d.open ? openSet.add(key) : openSet.delete(key); });
+  return d;
+}
+
+function seg(labels, cur, onPick, colors){
   const s=document.createElement("div"); s.className="seg"; s.setAttribute("role","group");
   labels.forEach((l,i)=>{
-    const b=document.createElement("button"); b.type="button"; b.textContent=l; b.setAttribute("aria-pressed", i===cur?"true":"false");
-    b.onclick=()=>{ if(b.getAttribute("aria-pressed")==="true") return; onPick(i, s); };
+    const b=document.createElement("button"); b.type="button"; b.textContent=l;
+    b.className = "b" + (colors ? colors[i] : i);
+    b.setAttribute("aria-pressed", i===cur?"true":"false");
+    b.onclick=()=>{ if (b.getAttribute("aria-pressed")!=="true") onPick(i); };
     s.appendChild(b);
   });
   return s;
@@ -322,32 +440,32 @@ async function save(kind, rec, v){
   try{
     const res = await apiPost(body);
     if (!res.ok) throw new Error(res.error);
-    toast("已保存");
+    toast("已保存：" + (kind==="tech" ? rec.name : rec.item) + "，" + (v || (kind==="tech"?"未开始":"未达标")));
   }catch(err){
     rec.v = old; const y2=window.scrollY; render(); window.scrollTo(0,y2);
-    const code = err.message || "network";
-    toast(errText(code==="Failed to fetch"?"network":code));
-    if (code==="bad_pin"||code==="locked"){ pin=""; store.del("sanda_pin"); setCoachUI(); }
+    const code = err.message==="Failed to fetch" ? "network" : (err.message||"network");
+    toast("没保存：" + errText(code));
+    if (code==="bad_pin" || code==="locked") setCoach(false);
   }
 }
 
-function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-
 /* 分页 */
-function showTab(fit){
-  $("tabTech").setAttribute("aria-selected", fit?"false":"true");
-  $("tabFit").setAttribute("aria-selected", fit?"true":"false");
-  $("techList").hidden = fit; $("legendTech").hidden = fit;
-  $("fitList").hidden = !fit; $("legendFit").hidden = !fit;
+function showTab(t){
+  const fit = t==="fit";
+  $("tabTech").setAttribute("aria-selected", String(!fit));
+  $("tabFit").setAttribute("aria-selected", String(fit));
+  $("techList").hidden = fit; $("fitList").hidden = !fit;
+  $("helpTech").hidden = fit; $("helpFit").hidden = !fit;
 }
-$("tabTech").onclick = () => showTab(false);
-$("tabFit").onclick = () => showTab(true);
+$("tabTech").onclick = () => showTab("tech");
+$("tabFit").onclick = () => showTab("fit");
 
 /* 启动 */
 if (!API){ $("setup").hidden = false; $("finder").hidden = true; }
 else {
-  if (pin) apiPost({action:"login"}).then(r=>{ if(r.ok) setCoachUI(r.names); else { pin=""; store.del("sanda_pin"); setCoachUI(); } }).catch(()=>setCoachUI());
-  else setCoachUI();
+  renderPickers();
+  if (pin) apiPost({action:"login"}).then(r=>{ if (r.ok) setCoach(true, r.names); else setCoach(false); }).catch(()=>{});
+  else setCoach(false);
   const last = store.get("sanda_last");
   if (last) openPerson(last);
 }
