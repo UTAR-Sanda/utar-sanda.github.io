@@ -60,6 +60,7 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .coachrow b{color:var(--gold-ink)}
 .sub{margin-top:12px;display:flex;flex-direction:column;gap:8px}
 .sub .find input{font-size:16px}
+#coachTools{margin-top:0}
 
 .who{display:flex;align-items:center;gap:10px}
 .who h2{margin:0;flex:1;min-width:0;font-family:var(--f-display);font-size:26px;line-height:1.2;overflow-wrap:anywhere}
@@ -128,6 +129,24 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 @media (prefers-color-scheme: dark){.seg button[aria-pressed=true]{color:#111}}
 @media (prefers-color-scheme: dark){.tabs button[aria-selected=true]{background:#3a3533}}
 
+.roster-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.roster-h h3{margin:0;font-size:16px}
+.roster-h h3 span{font-weight:400;color:var(--muted);font-size:14px;margin-left:4px}
+.search{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;font-size:16px}
+.roster{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:min(52vh,460px);overflow-y:auto}
+.roster li+li{border-top:1px solid var(--line)}
+.roster button{width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-align:left;background:var(--surface);border:0;padding:10px 14px}
+.roster button[aria-current=true]{background:var(--gold-soft)}
+.roster .rn{font-weight:600;font-size:15px}
+.roster .rs{grid-column:1;font-size:13px;color:var(--muted)}
+.roster .rf{grid-row:1/3;grid-column:2;font-size:12px;color:var(--muted);text-align:right;line-height:1.4}
+.roster .rf b{display:block;font-size:13px;color:var(--ink);font-weight:600}
+.roster .empty{padding:14px;color:var(--muted);font-size:14px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.confirm{margin-top:10px;border-radius:12px;background:var(--red-soft);padding:12px 14px;font-size:14px;color:var(--ink)}
+.confirm .row2{display:flex;gap:8px;margin-top:10px}
+.btn.danger{background:var(--red);color:#fff}
+@media (prefers-color-scheme: dark){.btn.danger{color:#111}}
 .help{font-size:13px;color:var(--muted)}
 .help summary{cursor:pointer;padding:4px 0}
 .help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:8px 0 0;align-items:center}
@@ -172,7 +191,9 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
       <p class="err" id="pinErr" hidden></p>
     </div>
     <div class="sub" id="coachTools" hidden>
-      <div class="recent" id="team" aria-label="全部队员" style="margin-top:0"></div>
+      <div class="roster-h"><h3>名单<span id="rosterCount"></span></h3><button class="btn line sm" type="button" id="refreshBtn">刷新</button></div>
+      <input type="search" class="search" id="filterIn" placeholder="找队员" aria-label="在名单里找队员" autocomplete="off">
+      <ul class="roster" id="roster"></ul>
       <form class="find" id="addForm" autocomplete="off">
         <input type="text" id="addIn" placeholder="新队员的名字" aria-label="新队员的名字">
         <button class="btn line" type="submit">加入名单</button>
@@ -190,6 +211,19 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
         <h2 id="pName"></h2>
         <span class="mode" id="pMode"></span>
         <button class="btn line sm" type="button" id="switchBtn">换人</button>
+      </div>
+      <div class="acts" id="acts" hidden>
+        <button class="btn line sm" type="button" id="renameBtn">改名</button>
+        <button class="btn line sm" type="button" id="removeBtn">删除队员</button>
+      </div>
+      <form class="find" id="renameForm" hidden style="margin-top:10px" autocomplete="off">
+        <input type="text" id="renameIn" aria-label="新名字">
+        <button class="btn" type="submit">保存名字</button>
+        <button class="btn line" type="button" id="renameCancel">取消</button>
+      </form>
+      <div class="confirm" id="removeBox" hidden>
+        <div id="removeText"></div>
+        <div class="row2"><button class="btn danger sm" type="button" id="removeYes">确定删除</button><button class="btn line sm" type="button" id="removeNo">取消</button></div>
       </div>
       <nav class="route" id="route" aria-label="章节进度"></nav>
       <div class="next" id="next"></div>
@@ -229,8 +263,8 @@ const store = {
   del(k){ try{ localStorage.removeItem(k); sessionStorage.removeItem(k); }catch(e){} }
 };
 let pin = store.get("sanda_pin");
-let team = [];
-let person = null;
+let people = [];          // 教练模式：全部队员（每人 {name, tech:[], fit:[]}，tech/fit 里每项有 v）
+let person = null;        // 现在打开的队员
 let openSet = null;
 
 const ERR = {
@@ -247,29 +281,84 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;"
 async function apiGet(params){ const r = await fetch(API + "?" + new URLSearchParams(params)); return r.json(); }
 async function apiPost(body){ const r = await fetch(API, {method:"POST", body: JSON.stringify(Object.assign({pin}, body))}); return r.json(); }
 
-/* 最近看过（只存在这台手机） */
+/* ---------- 计算 ---------- */
+function groupBy(list, key){
+  const out=[], idx={};
+  list.forEach(x=>{ const k=x[key]; if(!(k in idx)){ idx[k]=out.length; out.push({key:k, items:[]}); } out[idx[k]].items.push(x); });
+  return out;
+}
+const isChapter = k => /^第\d+章/.test(k);
+const passed = v => v==="会用" || v==="实战";
+function gateStats(g){ const c=g.items.filter(t=>t.core); return {total:c.length, done:c.filter(t=>passed(t.v)).length}; }
+const chDone = g => { const s=gateStats(g); return s.done>=s.total; };
+function summary(p){
+  const chapters = groupBy(p.tech, "ch"), main = chapters.filter(g=>isChapter(g.key));
+  const cur = main.find(g=>!chDone(g));
+  const levels = groupBy(p.fit, "level"), fitCur = levels.find(g=>g.items.some(x=>x.v!=="达标"));
+  return {chapters, main, cur, levels, fitCur};
+}
+
+/* ---------- 最近看过（队员用，只存在这台手机） ---------- */
 function recentList(){ try{ return JSON.parse(store.get("sanda_recent")||"[]"); }catch(e){ return []; } }
 function pushRecent(n){ const l=[n].concat(recentList().filter(x=>x.toLowerCase()!==n.toLowerCase())).slice(0,4); store.set("sanda_recent", JSON.stringify(l), true); }
-function chips(box, names){
-  box.innerHTML = "";
-  names.forEach(n=>{
+function renderRecent(){
+  const box=$("recent"); box.innerHTML="";
+  if (pin) return;
+  recentList().forEach(n=>{
     const b=document.createElement("button"); b.type="button"; b.className="tag"; b.textContent=n;
     b.setAttribute("aria-pressed", person && person.name===n ? "true" : "false");
     b.onclick=()=>openPerson(n);
     box.appendChild(b);
   });
 }
-function renderPickers(){ chips($("recent"), pin ? [] : recentList()); chips($("team"), team); }
 
-/* 教练 */
-function setCoach(on, names){
-  if (!on){ pin=""; store.del("sanda_pin"); team=[]; }
-  if (names) team = names;
+/* ---------- 教练：名单 ---------- */
+function setRoster(res){
+  const keep = person ? person.name : null;
+  people = res.people.map(p=>({
+    name: p.name,
+    tech: res.techList.map((t,i)=>Object.assign({}, t, {v: p.tech[i]||""})),
+    fit: res.fitList.map((f,i)=>Object.assign({}, f, {v: p.fit[i]||""}))
+  }));
+  if (keep){ const again = people.find(p=>p.name===keep); if (again){ person = again; render(); } }
+  renderRoster();
+}
+function renderRoster(){
+  const q = $("filterIn").value.trim().toLowerCase();
+  const list = people.filter(p=>!q || p.name.toLowerCase().includes(q));
+  $("rosterCount").textContent = people.length + " 人";
+  const ul=$("roster"); ul.innerHTML="";
+  if (!people.length){ ul.innerHTML='<li class="empty">名单还是空的。在下面输入名字，按「加入名单」。</li>'; return; }
+  if (!list.length){ ul.innerHTML='<li class="empty">名单里没有「'+esc(q)+'」。要加新队员就在下面输入名字。</li>'; return; }
+  list.forEach(p=>{
+    const s = summary(p);
+    const st = s.cur ? gateStats(s.cur) : null;
+    const li=document.createElement("li");
+    const b=document.createElement("button"); b.type="button";
+    if (person && person.name===p.name) b.setAttribute("aria-current","true");
+    b.innerHTML = '<span class="rn">'+esc(p.name)+'</span>'
+      + '<span class="rs">'+(s.cur ? esc(s.cur.key)+'，关卡 '+st.done+'/'+st.total : '五章全部过关')+'</span>'
+      + '<span class="rf">体能<b>'+(s.fitCur ? esc(s.fitCur.key.split(" ")[0])+' '+s.fitCur.items.filter(x=>x.v==="达标").length+'/'+s.fitCur.items.length : '全部达标')+'</b></span>';
+    b.onclick=()=>openPerson(p.name);
+    li.appendChild(b); ul.appendChild(li);
+  });
+}
+$("filterIn").oninput = renderRoster;
+$("refreshBtn").onclick = async () => {
+  try{ const res = await apiPost({action:"roster"}); if (!res.ok) throw new Error(res.error); setRoster(res); toast("名单已更新"); }
+  catch(err){ toast(errText(err.message==="Failed to fetch"?"network":err.message)); }
+};
+
+function setCoach(on){
+  if (!on){ pin=""; store.del("sanda_pin"); people=[]; }
   $("coachBtn").textContent = pin ? "退出" : "教练登录";
   $("coachState").innerHTML = pin ? "<b>教练模式</b>：点一下就保存到记录表。" : "队员只能查看。改进度要教练登录。";
   $("coachTools").hidden = !pin;
+  $("findForm").hidden = !!pin;
   $("coachLogin").hidden = true;
-  renderPickers();
+  $("acts").hidden = !pin;
+  if (!pin){ $("renameForm").hidden = true; $("removeBox").hidden = true; }
+  renderRecent();
   if (person) render();
 }
 $("coachBtn").onclick = () => {
@@ -287,8 +376,7 @@ $("pinForm").onsubmit = async e => {
     if (!res.ok){ pin=""; $("pinErr").textContent=errText(res.error); $("pinErr").hidden=false; return; }
     store.set("sanda_pin", p, $("remember").checked);
     $("pinIn").value = "";
-    setCoach(true, res.names);
-    showFinder(true);
+    setCoach(true); setRoster(res); showFinder(true);
     toast("已登录教练模式");
   }catch(err){ pin=""; $("pinErr").textContent=errText("network"); $("pinErr").hidden=false; }
 };
@@ -298,42 +386,71 @@ $("addForm").onsubmit = async e => {
   try{
     const res = await apiPost({action:"add", name:n});
     if (!res.ok){ toast(errText(res.error)); if (res.error==="bad_pin") setCoach(false); return; }
-    $("addIn").value=""; team = res.names; renderPickers(); toast("已把 " + n + " 加进名单"); openPerson(n);
+    $("addIn").value=""; $("filterIn").value=""; setRoster(res); toast("已把 " + n + " 加进名单"); openPerson(n);
   }catch(err){ toast(errText("network")); }
 };
 
-/* 找人 */
+/* 改名、删除 */
+$("renameBtn").onclick = () => { $("removeBox").hidden = true; $("renameForm").hidden = false; $("renameIn").value = person.name; $("renameIn").focus(); };
+$("renameCancel").onclick = () => { $("renameForm").hidden = true; };
+$("renameForm").onsubmit = async e => {
+  e.preventDefault();
+  const nn = $("renameIn").value.trim(), old = person.name;
+  if (!nn || nn===old){ $("renameForm").hidden = true; return; }
+  try{
+    const res = await apiPost({action:"rename", name:old, newName:nn});
+    if (!res.ok){ toast(errText(res.error)); return; }
+    person = null; setRoster(res); $("renameForm").hidden = true;
+    openPerson(nn); toast("已改名：" + old + " → " + nn);
+  }catch(err){ toast(errText("network")); }
+};
+$("removeBtn").onclick = () => {
+  $("renameForm").hidden = true;
+  $("removeText").textContent = "删除 " + person.name + "？他在技术和体能测试的记录会一起清掉，删除后不能还原。";
+  $("removeBox").hidden = false;
+};
+$("removeNo").onclick = () => { $("removeBox").hidden = true; };
+$("removeYes").onclick = async () => {
+  const n = person.name;
+  $("removeYes").disabled = true;
+  try{
+    const res = await apiPost({action:"remove", name:n});
+    if (!res.ok){ toast(errText(res.error)); return; }
+    person = null; $("person").hidden = true; $("removeBox").hidden = true;
+    setRoster(res); window.scrollTo({top:0}); toast("已删除 " + n);
+  }catch(err){ toast(errText("network")); }
+  finally{ $("removeYes").disabled = false; }
+};
+
+/* ---------- 找人 ---------- */
 function showFinder(show){ $("finder").hidden = !show; }
-$("switchBtn").onclick = () => { showFinder(true); $("nameIn").value=""; $("nameIn").focus(); window.scrollTo({top:0}); };
+$("switchBtn").onclick = () => { showFinder(true); window.scrollTo({top:0}); if (pin) $("filterIn").focus(); else { $("nameIn").value=""; $("nameIn").focus(); } };
 $("findForm").onsubmit = e => { e.preventDefault(); const n=$("nameIn").value.trim(); if (n) openPerson(n); };
 
+function showPerson(p){
+  person = p; openSet = null;
+  $("renameForm").hidden = true; $("removeBox").hidden = true;
+  render(); renderRecent(); if (pin) renderRoster();
+  $("person").hidden = false;
+  if (!pin) showFinder(false);
+  $("person").scrollIntoView({block:"start"});
+}
 async function openPerson(name){
+  if (pin && people.length){
+    const p = people.find(x=>x.name.toLowerCase()===name.toLowerCase());
+    if (p){ showPerson(p); return; }
+  }
   $("findErr").hidden = true; $("loading").hidden = false; $("findBtn").disabled = true;
   try{
     const res = await apiGet({action:"person", name});
     if (!res.ok){ $("findErr").textContent = errText(res.error); $("findErr").hidden = false; return; }
-    person = res; openSet = null;
     pushRecent(res.name); store.set("sanda_last", res.name, true);
-    render(); renderPickers();
-    $("person").hidden = false;
-    if (!pin) showFinder(false);
-    $("person").scrollIntoView({block:"start"});
+    showPerson(res);
   }catch(err){ $("findErr").textContent = errText("network"); $("findErr").hidden = false; }
   finally{ $("loading").hidden = true; $("findBtn").disabled = false; }
 }
 
-/* 计算 */
-function groupBy(list, key){
-  const out=[], idx={};
-  list.forEach(x=>{ const k=x[key]; if(!(k in idx)){ idx[k]=out.length; out.push({key:k, items:[]}); } out[idx[k]].items.push(x); });
-  return out;
-}
-const isChapter = k => /^第\d+章/.test(k);
-const passed = v => v==="会用" || v==="实战";
-function gateStats(g){ const c=g.items.filter(t=>t.core); return {total:c.length, done:c.filter(t=>passed(t.v)).length}; }
-const chDone = g => { const s=gateStats(g); return s.done>=s.total; };
-
-/* 画面 */
+/* ---------- 画面 ---------- */
 function lvlHTML(v){ const i=TECH.indexOf(v); return '<span class="lvl'+(i>0?' v'+i:'')+'"><span class="pips"><i></i><i></i><i></i></span>'+(v||"未开始")+'</span>'; }
 function meterHTML(items){
   const n=items.length||1, c=[0,0,0,0]; items.forEach(t=>c[Math.max(0,TECH.indexOf(t.v))]++);
@@ -345,15 +462,11 @@ function render(){
   $("pName").textContent = person.name;
   $("pMode").textContent = coach ? "教练模式" : "只能查看";
   $("pMode").className = "mode" + (coach ? " on" : "");
+  $("acts").hidden = !coach;
 
-  const chapters = groupBy(person.tech, "ch");
-  const main = chapters.filter(g=>isChapter(g.key));
-  const cur = main.find(g=>!chDone(g));
-  const levels = groupBy(person.fit, "level");
-  const fitCur = levels.find(g=>g.items.some(x=>x.v!=="达标"));
+  const {chapters, main, cur, levels, fitCur} = summary(person);
   if (!openSet){ openSet = new Set(); if (cur) openSet.add("t:"+cur.key); if (fitCur) openSet.add("f:"+fitCur.key); }
 
-  // 晋级路线
   const route = $("route"); route.innerHTML = '<span class="fill"></span>';
   const doneCount = cur ? main.indexOf(cur) : main.length;
   main.forEach((g,i)=>{
@@ -371,7 +484,6 @@ function render(){
   const span = main.length>1 ? 80/(main.length-1) : 0;
   route.querySelector(".fill").style.width = (Math.min(doneCount, main.length-1) * span) + "%";
 
-  // 下一步
   const fitLine = '体能测试：' + (fitCur ? esc(fitCur.key)+'，达标 '+fitCur.items.filter(x=>x.v==="达标").length+'/'+fitCur.items.length : '三级全部达标');
   if (cur){
     const s = gateStats(cur);
@@ -384,7 +496,6 @@ function render(){
     $("next").innerHTML = '<h3>五章全部过关</h3><p>继续练进阶拳法，把动作练到「实战」。</p><p>'+fitLine+'</p>';
   }
 
-  // 技术
   const tl=$("techList"); tl.innerHTML="";
   chapters.forEach(g=>{
     const chap = isChapter(g.key), s = gateStats(g), ok = chap && s.done>=s.total;
@@ -397,7 +508,6 @@ function render(){
     })));
   });
 
-  // 体能
   const fl=$("fitList"); fl.innerHTML="";
   levels.forEach(g=>{
     const n=g.items.filter(x=>x.v==="达标").length, ok=n===g.items.length;
@@ -433,16 +543,16 @@ function seg(labels, cur, onPick, colors){
 }
 
 async function save(kind, rec, v){
-  const old = rec.v; rec.v = v;
-  const y = window.scrollY; render(); window.scrollTo(0,y);
-  const body = {action:"set", kind, name:person.name, v};
+  const who = person, old = rec.v; rec.v = v;
+  const y = window.scrollY; render(); renderRoster(); window.scrollTo(0,y);
+  const body = {action:"set", kind, name:who.name, v};
   if (kind==="tech") body.id = rec.id; else { body.level = rec.level; body.item = rec.item; }
   try{
     const res = await apiPost(body);
     if (!res.ok) throw new Error(res.error);
-    toast("已保存：" + (kind==="tech" ? rec.name : rec.item) + "，" + (v || (kind==="tech"?"未开始":"未达标")));
+    toast("已保存：" + who.name + " 的" + (kind==="tech" ? rec.name : rec.item) + "，" + (v || (kind==="tech"?"未开始":"未达标")));
   }catch(err){
-    rec.v = old; const y2=window.scrollY; render(); window.scrollTo(0,y2);
+    rec.v = old; const y2=window.scrollY; if (person===who) render(); renderRoster(); window.scrollTo(0,y2);
     const code = err.message==="Failed to fetch" ? "network" : (err.message||"network");
     toast("没保存：" + errText(code));
     if (code==="bad_pin" || code==="locked") setCoach(false);
@@ -462,10 +572,12 @@ $("tabFit").onclick = () => showTab("fit");
 
 /* 启动 */
 if (!API){ $("setup").hidden = false; $("finder").hidden = true; }
-else {
-  renderPickers();
-  if (pin) apiPost({action:"login"}).then(r=>{ if (r.ok) setCoach(true, r.names); else setCoach(false); }).catch(()=>{});
-  else setCoach(false);
+else if (pin){
+  setCoach(true);
+  $("rosterCount").textContent = "读取中…";
+  apiPost({action:"login"}).then(r=>{ if (r.ok) setRoster(r); else setCoach(false); }).catch(()=>{ toast(errText("network")); });
+} else {
+  setCoach(false);
   const last = store.get("sanda_last");
   if (last) openPerson(last);
 }
