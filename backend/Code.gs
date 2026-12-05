@@ -79,6 +79,24 @@ function personData_(p) {
   };
 }
 
+function rosterData_() {
+  const t = techRows_(), f = fitRows_(), list = names_();
+  const people = [];
+  list.forEach(function (n, i) {
+    if (!n) return;
+    people.push({ name: n, tech: t.rows.map(function (r) { return r.cells[i] || ''; }), fit: f.rows.map(function (r) { return r.cells[i] || ''; }) });
+  });
+  return {
+    ok: true,
+    names: people.map(function (p) { return p.name; }),
+    techList: t.rows.map(function (r) { return { ch: r.ch, id: r.id, name: r.name, core: r.core }; }),
+    fitList: f.rows.map(function (r) { return { level: r.level, item: r.item, std: r.std }; }),
+    people: people
+  };
+}
+
+function colLetter_(c) { let s = ''; while (c > 0) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; }
+
 // ---- 教练密码：连续输错 10 次，锁 15 分钟 ----
 function checkPin_(pin) {
   const cache = CacheService.getScriptCache();
@@ -113,7 +131,7 @@ function doPost(e) {
     const pinState = checkPin_(body.pin);
     if (pinState !== 'ok') return out_({ ok: false, error: pinState });
 
-    if (body.action === 'login') return out_({ ok: true, names: names_().filter(String) });
+    if (body.action === 'login' || body.action === 'roster') return out_(rosterData_());
 
     lock.waitLock(10000);
 
@@ -126,7 +144,32 @@ function doPost(e) {
       if (slot < 0) return out_({ ok: false, error: 'full' });
       ss_().getSheetByName(TECH_SHEET).getRange(NAME_ROW, TECH_FIRST_COL + slot).setValue(name);
       SpreadsheetApp.flush();
-      return out_({ ok: true, names: names_().filter(String) });
+      return out_(rosterData_());
+    }
+
+    if (body.action === 'rename') {
+      const person = findPerson_(body.name);
+      if (!person) return out_({ ok: false, error: 'not_found' });
+      const nn = String(body.newName || '').trim();
+      if (!nn || nn.length > 40) return out_({ ok: false, error: 'bad_name' });
+      const clash = findPerson_(nn);
+      if (clash && clash.idx !== person.idx) return out_({ ok: false, error: 'exists' });
+      ss_().getSheetByName(TECH_SHEET).getRange(NAME_ROW, TECH_FIRST_COL + person.idx).setValue(nn);
+      SpreadsheetApp.flush();
+      return out_(rosterData_());
+    }
+
+    if (body.action === 'remove') {
+      const person = findPerson_(body.name);
+      if (!person) return out_({ ok: false, error: 'not_found' });
+      // 先清这个人的进度（只清动作行和体能项目行，不碰汇总公式），再清名字
+      const t = techRows_(), f = fitRows_();
+      const tc = colLetter_(TECH_FIRST_COL + person.idx), fc = colLetter_(FIT_FIRST_COL + person.idx);
+      if (t.rows.length) t.sh.getRangeList(t.rows.map(function (r) { return tc + r.row; })).clearContent();
+      if (f.rows.length) f.sh.getRangeList(f.rows.map(function (r) { return fc + r.row; })).clearContent();
+      t.sh.getRange(NAME_ROW, TECH_FIRST_COL + person.idx).clearContent();
+      SpreadsheetApp.flush();
+      return out_(rosterData_());
     }
 
     if (body.action === 'set') {
