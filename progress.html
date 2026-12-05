@@ -101,7 +101,7 @@ input[type=text],input[type=password],input[type=tel]{flex:1;min-width:0;border:
     <div class="chips" id="names" hidden></div>
     <div id="coachLogin" hidden>
       <form class="row" id="pinForm" style="margin-top:12px">
-        <input type="password" inputmode="numeric" id="pinIn" placeholder="教练密码" aria-label="教练密码" autocomplete="current-password">
+        <input type="password" id="pinIn" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="教练密码" aria-label="教练密码" autocomplete="current-password">
         <button class="btn" type="submit">进入</button>
       </form>
       <label class="hint" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="remember"> 记住这台手机（自己的手机才勾）</label>
@@ -137,7 +137,7 @@ input[type=text],input[type=password],input[type=tel]{flex:1;min-width:0;border:
 
 <script>
 /* Google Apps Script「Web 应用」网址（…/exec）。换网址只改这一行。 */
-const API = "";
+const API = "https://script.google.com/macros/s/AKfycbzCuwxEJUjQmsVIxCgYb7qh1GlIT0QUoJgYKmWOVpnQ5iexcCoxEgkEN07DtiPAGoYc/exec";
 
 const $ = id => document.getElementById(id);
 const TECH = ["", "会做", "会用", "实战"];
