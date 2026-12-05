@@ -11,13 +11,12 @@
 <meta name="apple-mobile-web-app-title" content="散打进度">
 <meta name="theme-color" content="#000000">
 <style>
-/* 进度页：黑金沿用武术团 logo；唯一的主角是顶部的「晋级路线」——五章像五个站，过了一站就点亮成金色 */
+/* 两个画面，像手机 app：首页（找人 / 教练名单）→ 个人进度。手机的返回键可以回到首页。
+   黑金沿用武术团 logo；主角是个人页顶部的「晋级路线」 */
 :root{
   --bg:#f3f1ee; --surface:#ffffff; --ink:#191717; --muted:#6e6764; --line:#e3ded9; --soft:#efebe7;
   --gold:#c8961e; --gold-ink:#7a5800; --gold-soft:#f7ecd0;
-  --s1:#3d6fc4; --s1-soft:#e5edfa;
-  --s2:#b07a00; --s2-soft:#f8edd2;
-  --s3:#1f7a52; --s3-soft:#e1f1e8;
+  --s1:#3d6fc4; --s2:#b07a00; --s3:#1f7a52;
   --red:#b3261e; --red-soft:#fbe9e7;
   --f-display:"Noto Serif SC","Songti SC","STSong",serif;
   --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
@@ -26,7 +25,7 @@
 @media (prefers-color-scheme: dark){:root{
   --bg:#121111; --surface:#1c1a19; --ink:#efebe8; --muted:#a39b97; --line:#2f2b29; --soft:#262321;
   --gold:#e0b040; --gold-ink:#f0c860; --gold-soft:#3a2f14;
-  --s1:#8fb3f5; --s1-soft:#1b2740; --s2:#e6b04a; --s2-soft:#3a2c12; --s3:#5cc792; --s3-soft:#173326;
+  --s1:#8fb3f5; --s2:#e6b04a; --s3:#5cc792;
   --red:#f2b8b5; --red-soft:#3b1d1b; color-scheme:dark}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -35,37 +34,60 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
-.wrap{max-width:600px;margin:0 auto;padding:12px max(14px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
+.wrap{max-width:600px;margin:0 auto;padding:12px max(14px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px))}
+.stack{display:flex;flex-direction:column;gap:14px}
 
 .bar{display:flex;align-items:center;gap:12px;background:#000;color:#fff;border-radius:var(--r);padding:10px 12px 10px 10px;border-bottom:3px solid #d4a22a}
 .bar img{height:44px;width:auto;display:block}
 .bar h1{margin:0;flex:1;font-family:var(--f-display);font-size:19px;font-weight:700;line-height:1.2}
-.bar h1 small{display:block;font-family:var(--f-body);font-size:12px;font-weight:400;color:#d4a22a}
-.bar a{color:#d4a22a;font-size:14px;text-decoration:none;padding:8px 4px}
+.bar h1 a{color:#d4a22a;font-family:var(--f-body);font-size:12px;font-weight:400;text-decoration:none;display:block}
+.coachpill{border:1px solid #d4a22a;background:transparent;color:#d4a22a;border-radius:999px;padding:7px 14px;font-size:14px;white-space:nowrap}
+.coachpill.on{background:#d4a22a;color:#000;font-weight:600}
 
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.panel h2{margin:0 0 12px;font-size:18px}
+.panel h2 span{font-weight:400;color:var(--muted);font-size:14px;margin-left:6px}
 .find{display:flex;gap:8px}
 .find input{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:17px}
 .btn{border:0;border-radius:12px;padding:12px 18px;background:var(--ink);color:var(--bg);font-weight:600;white-space:nowrap;font-size:15px}
 .btn:disabled{opacity:.5}
 .btn.line{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.sm{padding:8px 12px;font-size:14px;border-radius:10px}
-.recent{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.btn.danger{background:var(--red);color:#fff}
+@media (prefers-color-scheme: dark){.btn.danger{color:#111}}
+.recent{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .recent:empty{display:none}
-.tag{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 13px;font-size:14px}
-.tag[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.note{color:var(--muted);font-size:13px;margin:8px 0 0}
+.recent small{color:var(--muted);font-size:13px;margin-right:2px}
+.tag{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 14px;font-size:14px}
+.note{color:var(--muted);font-size:13px;margin:10px 0 0}
 .err{color:var(--red);font-size:14px;margin:10px 0 0}
-.coachrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
-.coachrow b{color:var(--gold-ink)}
-.sub{margin-top:12px;display:flex;flex-direction:column;gap:8px}
-.sub .find input{font-size:16px}
-#coachTools{margin-top:0}
+.loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;padding:10px 2px 0}
+.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.check{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:13px}
 
-.who{display:flex;align-items:center;gap:10px}
-.who h2{margin:0;flex:1;min-width:0;font-family:var(--f-display);font-size:26px;line-height:1.2;overflow-wrap:anywhere}
+.roster-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.roster-h h2{margin:0}
+.search{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 14px;font-size:16px}
+.roster{list-style:none;margin:12px 0 0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.roster li+li{border-top:1px solid var(--line)}
+.roster button{width:100%;display:grid;grid-template-columns:1fr auto 14px;gap:2px 12px;align-items:center;text-align:left;background:var(--surface);border:0;padding:12px 14px}
+.roster button::after{content:"";grid-row:1/3;grid-column:3;width:8px;height:8px;border-right:2px solid var(--muted);border-top:2px solid var(--muted);transform:rotate(45deg)}
+.roster .rn{font-weight:600;font-size:16px}
+.roster .rs{grid-column:1;font-size:13px;color:var(--muted)}
+.roster .rf{grid-row:1/3;grid-column:2;font-size:12px;color:var(--muted);text-align:right;line-height:1.4}
+.roster .rf b{display:block;font-size:13px;color:var(--ink);font-weight:600}
+.roster .empty{padding:16px;color:var(--muted);font-size:14px}
+.foot{display:flex;justify-content:center;gap:8px}
+.linkbtn{background:none;border:0;color:var(--muted);font-size:14px;text-decoration:underline;padding:8px}
+
+.top{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:8px;background:var(--bg);padding:8px 0;margin-top:-12px}
+.back{display:flex;align-items:center;gap:6px;border:0;background:none;padding:8px 4px;font-size:15px;color:var(--ink)}
+.back::before{content:"";width:9px;height:9px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-left:4px}
+.top .who{flex:1;min-width:0;text-align:right}
 .mode{font-size:12px;border-radius:999px;padding:3px 10px;background:var(--soft);color:var(--muted);white-space:nowrap}
 .mode.on{background:var(--gold-soft);color:var(--gold-ink)}
+.pname{margin:0;font-family:var(--f-display);font-size:28px;line-height:1.2;overflow-wrap:anywhere}
 
 .route{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin:18px 0 4px}
 .route::before{content:"";position:absolute;left:10%;right:10%;top:19px;height:4px;border-radius:2px;background:var(--line)}
@@ -74,11 +96,10 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .stop .dot{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:16px;background:var(--surface);border:2px solid var(--line);color:var(--muted)}
 .stop.done .dot{background:var(--gold);border-color:var(--gold);color:#1a1300}
 .stop.now .dot{border:3px solid var(--gold);color:var(--ink);box-shadow:0 0 0 5px var(--gold-soft)}
-.stop.now{color:var(--ink);font-weight:600}
-.stop.done{color:var(--ink)}
+.stop.now,.stop.done{color:var(--ink)}
+.stop.now{font-weight:600}
 @media (prefers-reduced-motion:no-preference){.stop.now .dot{animation:pulse 2.4s ease-in-out infinite}}
 @keyframes pulse{50%{box-shadow:0 0 0 9px var(--gold-soft)}}
-
 .next{margin-top:14px;border-radius:12px;background:var(--soft);padding:12px 14px}
 .next h3{margin:0;font-size:16px}
 .next h3 span{color:var(--gold-ink)}
@@ -86,12 +107,13 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .next li{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 11px;font-size:14px}
 .next p{margin:6px 0 0;font-size:13px;color:var(--muted)}
 
-.tabs{display:flex;padding:4px;gap:4px;background:var(--soft);border-radius:12px;position:sticky;top:max(8px,env(safe-area-inset-top,0px));z-index:5;box-shadow:0 0 0 6px var(--bg)}
+.tabs{display:flex;padding:4px;gap:4px;background:var(--soft);border-radius:12px;position:sticky;top:52px;z-index:5;box-shadow:0 0 0 6px var(--bg)}
 .tabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:10px;font-weight:600;color:var(--muted)}
 .tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+@media (prefers-color-scheme: dark){.tabs button[aria-selected=true]{background:#3a3533}}
 .list{display:flex;flex-direction:column;gap:10px}
 
-.ch{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;scroll-margin-top:70px}
+.ch{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;scroll-margin-top:110px}
 .ch>summary{list-style:none;cursor:pointer;padding:13px 14px 12px;display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center}
 .ch>summary::-webkit-details-marker{display:none}
 .ch h3{margin:0;font-size:16px}
@@ -102,13 +124,11 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .meter{grid-column:1/-1;display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--soft)}
 .meter i{display:block;height:100%}
 .meter .m1{background:var(--s1)}.meter .m2{background:var(--s2)}.meter .m3{background:var(--s3)}
-
 .row{border-top:1px solid var(--line);padding:11px 14px;display:flex;flex-direction:column;gap:8px}
-.row .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.row .tp{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .row .nm{flex:1;min-width:0}
 .gate{display:inline-block;font-size:11px;font-weight:600;background:var(--red-soft);color:var(--red);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px;white-space:nowrap}
 .std{font-size:13px;color:var(--muted)}
-
 .lvl{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);white-space:nowrap}
 .lvl .pips{display:flex;gap:3px}
 .lvl .pips i{width:9px;height:9px;border-radius:2px;background:var(--soft);border:1px solid var(--line)}
@@ -117,7 +137,6 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lvl.v3{color:var(--s3)}.lvl.v3 .pips i{background:var(--s3);border-color:var(--s3)}
 .fitok{font-size:13px;font-weight:600;color:var(--s3);white-space:nowrap}
 .fitno{font-size:13px;color:var(--muted);white-space:nowrap}
-
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;border-left:1px solid var(--line);background:transparent;padding:9px 2px;font-size:14px;min-height:42px;color:var(--muted)}
 .seg button:first-child{border-left:0}
@@ -127,45 +146,29 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .seg button[aria-pressed=true].b2{background:var(--s2)}
 .seg button[aria-pressed=true].b3{background:var(--s3)}
 @media (prefers-color-scheme: dark){.seg button[aria-pressed=true]{color:#111}}
-@media (prefers-color-scheme: dark){.tabs button[aria-selected=true]{background:#3a3533}}
 
-.roster-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.roster-h h3{margin:0;font-size:16px}
-.roster-h h3 span{font-weight:400;color:var(--muted);font-size:14px;margin-left:4px}
-.search{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;font-size:16px}
-.roster{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:min(52vh,460px);overflow-y:auto}
-.roster li+li{border-top:1px solid var(--line)}
-.roster button{width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;text-align:left;background:var(--surface);border:0;padding:10px 14px}
-.roster button[aria-current=true]{background:var(--gold-soft)}
-.roster .rn{font-weight:600;font-size:15px}
-.roster .rs{grid-column:1;font-size:13px;color:var(--muted)}
-.roster .rf{grid-row:1/3;grid-column:2;font-size:12px;color:var(--muted);text-align:right;line-height:1.4}
-.roster .rf b{display:block;font-size:13px;color:var(--ink);font-weight:600}
-.roster .empty{padding:14px;color:var(--muted);font-size:14px}
-.acts{display:flex;gap:8px;margin-top:10px}
-.confirm{margin-top:10px;border-radius:12px;background:var(--red-soft);padding:12px 14px;font-size:14px;color:var(--ink)}
+.fold{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:0 14px;font-size:14px}
+.fold>summary{cursor:pointer;padding:12px 0;color:var(--muted)}
+.fold[open]>summary{border-bottom:1px solid var(--line);margin-bottom:12px}
+.fold dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:0 0 14px;align-items:center;font-size:13px;color:var(--muted)}
+.fold dt{font-weight:600;color:var(--ink)}
+.fold dd{margin:0}
+.fold .inner{padding-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.confirm{border-radius:12px;background:var(--red-soft);padding:12px 14px;font-size:14px}
 .confirm .row2{display:flex;gap:8px;margin-top:10px}
-.btn.danger{background:var(--red);color:#fff}
-@media (prefers-color-scheme: dark){.btn.danger{color:#111}}
-.help{font-size:13px;color:var(--muted)}
-.help summary{cursor:pointer;padding:4px 0}
-.help dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:8px 0 0;align-items:center}
-.help dt{font-weight:600;color:var(--ink)}
-.help dd{margin:0}
 
-.loading{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;padding:10px 2px 0}
-.spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--gold);animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:20;max-width:calc(100% - 32px);text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <div class="wrap">
+
+<div id="home" class="stack">
   <header class="bar">
     <img src="logo.jpg" alt="UTAR Kampar Wushu Club 金宝优大武术团" width="72" height="44">
-    <h1>新人进度<small>UTAR 散打</small></h1>
-    <a href="./">回手册</a>
+    <h1>新人进度<a href="./">UTAR 散打手册</a></h1>
+    <button class="coachpill" type="button" id="coachBtn">教练登录</button>
   </header>
 
   <div class="panel" id="setup" hidden>
@@ -173,80 +176,94 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
     <p class="note">负责人需要部署 Google Apps Script，再把网址填进 progress.html 的 API。做法见 GitHub 的 README。</p>
   </div>
 
-  <section class="panel" id="finder">
-    <form class="find" id="findForm" autocomplete="off">
-      <input type="text" id="nameIn" placeholder="输入你的名字" aria-label="队员名字" enterkeyhint="search">
-      <button class="btn" type="submit" id="findBtn">查看进度</button>
-    </form>
-    <div class="recent" id="recent" aria-label="最近看过"></div>
-    <div class="loading" id="loading" hidden><span class="spin"></span>正在读取进度…</div>
-    <p class="err" id="findErr" hidden></p>
-
-    <div class="sub" id="coachLogin" hidden>
-      <form class="find" id="pinForm">
+  <section class="panel" id="loginBox" hidden>
+    <h2>教练登录</h2>
+    <form class="stack" id="pinForm" style="gap:10px">
+      <div class="find">
         <input type="password" id="pinIn" placeholder="教练密码" aria-label="教练密码" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false">
         <button class="btn" type="submit">登录</button>
-      </form>
-      <label class="note" style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="remember"> 记住这台手机（只在自己的手机上勾）</label>
-      <p class="err" id="pinErr" hidden></p>
-    </div>
-    <div class="sub" id="coachTools" hidden>
-      <div class="roster-h"><h3>名单<span id="rosterCount"></span></h3><button class="btn line sm" type="button" id="refreshBtn">刷新</button></div>
-      <input type="search" class="search" id="filterIn" placeholder="找队员" aria-label="在名单里找队员" autocomplete="off">
-      <ul class="roster" id="roster"></ul>
-      <form class="find" id="addForm" autocomplete="off">
-        <input type="text" id="addIn" placeholder="新队员的名字" aria-label="新队员的名字">
-        <button class="btn line" type="submit">加入名单</button>
-      </form>
-    </div>
-    <div class="coachrow">
-      <span id="coachState">队员只能查看。改进度要教练登录。</span>
-      <button class="btn line sm" type="button" id="coachBtn">教练登录</button>
-    </div>
+      </div>
+      <label class="check"><input type="checkbox" id="remember"> 记住这台手机（只在自己的手机上勾）</label>
+    </form>
+    <p class="err" id="pinErr" hidden></p>
+    <div class="foot"><button class="linkbtn" type="button" id="loginCancel">取消</button></div>
   </section>
 
-  <section id="person" hidden style="display:flex;flex-direction:column;gap:14px">
-    <div class="panel">
-      <div class="who">
-        <h2 id="pName"></h2>
-        <span class="mode" id="pMode"></span>
-        <button class="btn line sm" type="button" id="switchBtn">换人</button>
-      </div>
-      <div class="acts" id="acts" hidden>
-        <button class="btn line sm" type="button" id="renameBtn">改名</button>
-        <button class="btn line sm" type="button" id="removeBtn">删除队员</button>
-      </div>
-      <form class="find" id="renameForm" hidden style="margin-top:10px" autocomplete="off">
+  <section class="panel" id="memberBox">
+    <h2>看我的进度</h2>
+    <form class="find" id="findForm" autocomplete="off">
+      <input type="text" id="nameIn" placeholder="输入你的名字" aria-label="你的名字" enterkeyhint="search">
+      <button class="btn" type="submit" id="findBtn">查看</button>
+    </form>
+    <div class="recent" id="recent"></div>
+    <div class="loading" id="loading" hidden><span class="spin"></span>正在读取进度…</div>
+    <p class="err" id="findErr" hidden></p>
+    <p class="note">名字要和教练登记的一样，大小写没关系。找不到的话请教练把你加进名单。</p>
+  </section>
+
+  <section class="panel" id="rosterBox" hidden>
+    <div class="roster-h">
+      <h2>名单<span id="rosterCount"></span></h2>
+      <button class="btn sm" type="button" id="addBtn">＋ 新队员</button>
+    </div>
+    <form class="find" id="addForm" hidden autocomplete="off" style="margin-bottom:12px">
+      <input type="text" id="addIn" placeholder="新队员的名字" aria-label="新队员的名字">
+      <button class="btn" type="submit">加入</button>
+    </form>
+    <input type="search" class="search" id="filterIn" placeholder="找队员" aria-label="在名单里找队员" autocomplete="off">
+    <ul class="roster" id="roster"></ul>
+    <div class="foot" style="margin-top:6px">
+      <button class="linkbtn" type="button" id="refreshBtn">重新读取名单</button>
+      <button class="linkbtn" type="button" id="logoutBtn">退出教练</button>
+    </div>
+  </section>
+</div>
+
+<div id="detail" class="stack" hidden>
+  <div class="top">
+    <button class="back" type="button" id="backBtn">名单</button>
+    <span class="who"><span class="mode" id="pMode"></span></span>
+  </div>
+
+  <section class="panel">
+    <h2 class="pname" id="pName"></h2>
+    <nav class="route" id="route" aria-label="章节进度"></nav>
+    <div class="next" id="next"></div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabTech" aria-selected="true" aria-controls="techList">技术</button>
+    <button role="tab" id="tabFit" aria-selected="false" aria-controls="fitList">体能测试</button>
+  </div>
+  <div class="list" id="techList" role="tabpanel" aria-labelledby="tabTech"></div>
+  <div class="list" id="fitList" role="tabpanel" aria-labelledby="tabFit" hidden></div>
+
+  <details class="fold">
+    <summary>怎么看进度</summary>
+    <dl id="helpTech">
+      <dt><span class="lvl v1"><span class="pips"><i></i><i></i><i></i></span>会做</span></dt><dd>空练动作正确</dd>
+      <dt><span class="lvl v2"><span class="pips"><i></i><i></i><i></i></span>会用</span></dt><dd>打靶或对搭档做得出来，教练确认</dd>
+      <dt><span class="lvl v3"><span class="pips"><i></i><i></i><i></i></span>实战</span></dt><dd>sparring 中用得出来</dd>
+      <dt><span class="gate" style="margin:0">关卡</span></dt><dd>一章的关卡全部到「会用」或「实战」，这一章就过关。进阶拳法不设关卡。</dd>
+    </dl>
+    <p id="helpFit" hidden style="margin:0 0 14px;font-size:13px;color:var(--muted)">每一级的项目全部达标，就可以晋级下一级。标准是参考值，教练可以按个人调整。</p>
+  </details>
+
+  <details class="fold" id="manage" hidden>
+    <summary>管理这位队员（改名、删除）</summary>
+    <div class="inner">
+      <form class="find" id="renameForm" autocomplete="off">
         <input type="text" id="renameIn" aria-label="新名字">
-        <button class="btn" type="submit">保存名字</button>
-        <button class="btn line" type="button" id="renameCancel">取消</button>
+        <button class="btn line" type="submit">改名</button>
       </form>
+      <button class="btn line" type="button" id="removeBtn">删除这位队员</button>
       <div class="confirm" id="removeBox" hidden>
         <div id="removeText"></div>
         <div class="row2"><button class="btn danger sm" type="button" id="removeYes">确定删除</button><button class="btn line sm" type="button" id="removeNo">取消</button></div>
       </div>
-      <nav class="route" id="route" aria-label="章节进度"></nav>
-      <div class="next" id="next"></div>
     </div>
-
-    <div class="tabs" role="tablist">
-      <button role="tab" id="tabTech" aria-selected="true" aria-controls="techList">技术</button>
-      <button role="tab" id="tabFit" aria-selected="false" aria-controls="fitList">体能测试</button>
-    </div>
-    <div class="list" id="techList" role="tabpanel" aria-labelledby="tabTech"></div>
-    <div class="list" id="fitList" role="tabpanel" aria-labelledby="tabFit" hidden></div>
-
-    <details class="help">
-      <summary>怎么看进度</summary>
-      <dl id="helpTech">
-        <dt><span class="lvl v1"><span class="pips"><i></i><i></i><i></i></span>会做</span></dt><dd>空练动作正确</dd>
-        <dt><span class="lvl v2"><span class="pips"><i></i><i></i><i></i></span>会用</span></dt><dd>打靶或对搭档做得出来，教练确认</dd>
-        <dt><span class="lvl v3"><span class="pips"><i></i><i></i><i></i></span>实战</span></dt><dd>sparring 中用得出来</dd>
-        <dt><span class="gate" style="margin:0">关卡</span></dt><dd>一章的关卡全部到「会用」或「实战」，这一章就过关，可以进下一章。进阶拳法不设关卡。</dd>
-      </dl>
-      <p id="helpFit" hidden style="margin:8px 0 0">每一级的项目全部达标，就可以晋级下一级。标准是参考值，教练可以按个人调整。</p>
-    </details>
-  </section>
+  </details>
+</div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -263,25 +280,25 @@ const store = {
   del(k){ try{ localStorage.removeItem(k); sessionStorage.removeItem(k); }catch(e){} }
 };
 let pin = store.get("sanda_pin");
-let people = [];          // 教练模式：全部队员（每人 {name, tech:[], fit:[]}，tech/fit 里每项有 v）
-let person = null;        // 现在打开的队员
+let people = [];
+let person = null;
 let openSet = null;
 
 const ERR = {
-  not_found:"表里没有这个名字。检查拼写（大小写没关系），或请教练把你加进名单。",
+  not_found:"表里没有这个名字。检查拼写，或请教练把你加进名单。",
   bad_pin:"密码不对，再试一次。", locked:"密码错太多次，15 分钟后再试。",
   no_pin_set:"还没设定教练密码（Apps Script 的脚本属性 COACH_PIN）。",
   exists:"名单里已经有这个名字。", full:"名单已满 15 人，请在 Google Sheet 里整理。", bad_name:"名字不能空白。",
   network:"连不上记录表。检查网络后再试。"
 };
 const errText = c => ERR[c] || ("出错了：" + c);
+const codeOf = err => err.message==="Failed to fetch" ? "network" : (err.message || "network");
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"),1900); }
 function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-
 async function apiGet(params){ const r = await fetch(API + "?" + new URLSearchParams(params)); return r.json(); }
 async function apiPost(body){ const r = await fetch(API, {method:"POST", body: JSON.stringify(Object.assign({pin}, body))}); return r.json(); }
 
-/* ---------- 计算 ---------- */
+/* 计算 */
 function groupBy(list, key){
   const out=[], idx={};
   list.forEach(x=>{ const k=x[key]; if(!(k in idx)){ idx[k]=out.length; out.push({key:k, items:[]}); } out[idx[k]].items.push(x); });
@@ -298,21 +315,64 @@ function summary(p){
   return {chapters, main, cur, levels, fitCur};
 }
 
-/* ---------- 最近看过（队员用，只存在这台手机） ---------- */
+/* 画面切换：首页 ↔ 个人页（手机返回键可用） */
+function showScreen(which){
+  $("home").hidden = which!=="home";
+  $("detail").hidden = which!=="detail";
+  window.scrollTo(0,0);
+}
+function goHome(push){
+  if (push) history.pushState({}, "", location.pathname);
+  person = null; showScreen("home"); renderHome();
+}
+window.addEventListener("popstate", e=>{
+  const n = e.state && e.state.p;
+  if (n) openPerson(n, false); else goHome(false);
+});
+$("backBtn").onclick = () => { if (history.state && history.state.fromHome) history.back(); else goHome(true); };
+
+/* 首页 */
 function recentList(){ try{ return JSON.parse(store.get("sanda_recent")||"[]"); }catch(e){ return []; } }
 function pushRecent(n){ const l=[n].concat(recentList().filter(x=>x.toLowerCase()!==n.toLowerCase())).slice(0,4); store.set("sanda_recent", JSON.stringify(l), true); }
-function renderRecent(){
+function renderHome(){
+  const coach = !!pin;
+  $("coachBtn").textContent = coach ? "教练 ✓" : "教练登录";
+  $("coachBtn").classList.toggle("on", coach);
+  $("memberBox").hidden = coach;
+  $("rosterBox").hidden = !coach;
+  if (coach) $("loginBox").hidden = true;
   const box=$("recent"); box.innerHTML="";
-  if (pin) return;
-  recentList().forEach(n=>{
-    const b=document.createElement("button"); b.type="button"; b.className="tag"; b.textContent=n;
-    b.setAttribute("aria-pressed", person && person.name===n ? "true" : "false");
-    b.onclick=()=>openPerson(n);
-    box.appendChild(b);
-  });
+  const r = recentList();
+  if (r.length && !coach){
+    box.innerHTML = "<small>最近看过</small>";
+    r.forEach(n=>{ const b=document.createElement("button"); b.type="button"; b.className="tag"; b.textContent=n; b.onclick=()=>openPerson(n,true); box.appendChild(b); });
+  }
+  if (coach) renderRoster();
 }
+$("coachBtn").onclick = () => {
+  if (pin){ $("rosterBox").scrollIntoView({behavior:"smooth"}); return; }
+  $("loginBox").hidden = !$("loginBox").hidden;
+  if (!$("loginBox").hidden) $("pinIn").focus();
+};
+$("loginCancel").onclick = () => { $("loginBox").hidden = true; };
+$("findForm").onsubmit = e => { e.preventDefault(); const n=$("nameIn").value.trim(); if (n) openPerson(n,true); };
 
-/* ---------- 教练：名单 ---------- */
+$("pinForm").onsubmit = async e => {
+  e.preventDefault();
+  const p = $("pinIn").value.trim(); if (!p) return;
+  $("pinErr").hidden = true; pin = p;
+  try{
+    const res = await apiPost({action:"login"});
+    if (!res.ok){ pin=""; $("pinErr").textContent=errText(res.error); $("pinErr").hidden=false; return; }
+    store.set("sanda_pin", p, $("remember").checked);
+    $("pinIn").value = "";
+    setRoster(res); renderHome(); toast("已登录教练模式");
+  }catch(err){ pin=""; $("pinErr").textContent=errText("network"); $("pinErr").hidden=false; }
+};
+function logout(msg){ pin=""; store.del("sanda_pin"); people=[]; if (person) goHome(true); else renderHome(); if (msg) toast(msg); }
+$("logoutBtn").onclick = () => logout("已退出教练模式");
+
+/* 名单 */
 function setRoster(res){
   const keep = person ? person.name : null;
   people = res.people.map(p=>({
@@ -320,7 +380,7 @@ function setRoster(res){
     tech: res.techList.map((t,i)=>Object.assign({}, t, {v: p.tech[i]||""})),
     fit: res.fitList.map((f,i)=>Object.assign({}, f, {v: p.fit[i]||""}))
   }));
-  if (keep){ const again = people.find(p=>p.name===keep); if (again){ person = again; render(); } }
+  if (keep){ const again = people.find(p=>p.name===keep); if (again){ person = again; renderDetail(); } }
   renderRoster();
 }
 function renderRoster(){
@@ -328,141 +388,72 @@ function renderRoster(){
   const list = people.filter(p=>!q || p.name.toLowerCase().includes(q));
   $("rosterCount").textContent = people.length + " 人";
   const ul=$("roster"); ul.innerHTML="";
-  if (!people.length){ ul.innerHTML='<li class="empty">名单还是空的。在下面输入名字，按「加入名单」。</li>'; return; }
-  if (!list.length){ ul.innerHTML='<li class="empty">名单里没有「'+esc(q)+'」。要加新队员就在下面输入名字。</li>'; return; }
+  if (!people.length){ ul.innerHTML='<li class="empty">名单还是空的。按右上角「＋ 新队员」加第一位。</li>'; return; }
+  if (!list.length){ ul.innerHTML='<li class="empty">名单里没有「'+esc(q)+'」。</li>'; return; }
   list.forEach(p=>{
-    const s = summary(p);
-    const st = s.cur ? gateStats(s.cur) : null;
-    const li=document.createElement("li");
-    const b=document.createElement("button"); b.type="button";
-    if (person && person.name===p.name) b.setAttribute("aria-current","true");
+    const s = summary(p), st = s.cur ? gateStats(s.cur) : null;
+    const li=document.createElement("li"), b=document.createElement("button"); b.type="button";
     b.innerHTML = '<span class="rn">'+esc(p.name)+'</span>'
       + '<span class="rs">'+(s.cur ? esc(s.cur.key)+'，关卡 '+st.done+'/'+st.total : '五章全部过关')+'</span>'
       + '<span class="rf">体能<b>'+(s.fitCur ? esc(s.fitCur.key.split(" ")[0])+' '+s.fitCur.items.filter(x=>x.v==="达标").length+'/'+s.fitCur.items.length : '全部达标')+'</b></span>';
-    b.onclick=()=>openPerson(p.name);
+    b.onclick=()=>openPerson(p.name,true);
     li.appendChild(b); ul.appendChild(li);
   });
 }
 $("filterIn").oninput = renderRoster;
 $("refreshBtn").onclick = async () => {
   try{ const res = await apiPost({action:"roster"}); if (!res.ok) throw new Error(res.error); setRoster(res); toast("名单已更新"); }
-  catch(err){ toast(errText(err.message==="Failed to fetch"?"network":err.message)); }
+  catch(err){ toast(errText(codeOf(err))); }
 };
-
-function setCoach(on){
-  if (!on){ pin=""; store.del("sanda_pin"); people=[]; }
-  $("coachBtn").textContent = pin ? "退出" : "教练登录";
-  $("coachState").innerHTML = pin ? "<b>教练模式</b>：点一下就保存到记录表。" : "队员只能查看。改进度要教练登录。";
-  $("coachTools").hidden = !pin;
-  $("findForm").hidden = !!pin;
-  $("coachLogin").hidden = true;
-  $("acts").hidden = !pin;
-  if (!pin){ $("renameForm").hidden = true; $("removeBox").hidden = true; }
-  renderRecent();
-  if (person) render();
-}
-$("coachBtn").onclick = () => {
-  if (pin){ setCoach(false); toast("已退出教练模式"); return; }
-  $("coachLogin").hidden = !$("coachLogin").hidden;
-  if (!$("coachLogin").hidden) $("pinIn").focus();
-};
-$("pinForm").onsubmit = async e => {
-  e.preventDefault();
-  const p = $("pinIn").value.trim(); if (!p) return;
-  $("pinErr").hidden = true;
-  pin = p;
-  try{
-    const res = await apiPost({action:"login"});
-    if (!res.ok){ pin=""; $("pinErr").textContent=errText(res.error); $("pinErr").hidden=false; return; }
-    store.set("sanda_pin", p, $("remember").checked);
-    $("pinIn").value = "";
-    setCoach(true); setRoster(res); showFinder(true);
-    toast("已登录教练模式");
-  }catch(err){ pin=""; $("pinErr").textContent=errText("network"); $("pinErr").hidden=false; }
-};
+$("addBtn").onclick = () => { $("addForm").hidden = !$("addForm").hidden; if (!$("addForm").hidden) $("addIn").focus(); };
 $("addForm").onsubmit = async e => {
   e.preventDefault();
   const n = $("addIn").value.trim(); if (!n) return;
   try{
     const res = await apiPost({action:"add", name:n});
-    if (!res.ok){ toast(errText(res.error)); if (res.error==="bad_pin") setCoach(false); return; }
-    $("addIn").value=""; $("filterIn").value=""; setRoster(res); toast("已把 " + n + " 加进名单"); openPerson(n);
+    if (!res.ok){ toast(errText(res.error)); if (res.error==="bad_pin") logout(); return; }
+    $("addIn").value=""; $("addForm").hidden = true; $("filterIn").value="";
+    setRoster(res); toast("已把 " + n + " 加进名单"); openPerson(n,true);
   }catch(err){ toast(errText("network")); }
 };
 
-/* 改名、删除 */
-$("renameBtn").onclick = () => { $("removeBox").hidden = true; $("renameForm").hidden = false; $("renameIn").value = person.name; $("renameIn").focus(); };
-$("renameCancel").onclick = () => { $("renameForm").hidden = true; };
-$("renameForm").onsubmit = async e => {
-  e.preventDefault();
-  const nn = $("renameIn").value.trim(), old = person.name;
-  if (!nn || nn===old){ $("renameForm").hidden = true; return; }
-  try{
-    const res = await apiPost({action:"rename", name:old, newName:nn});
-    if (!res.ok){ toast(errText(res.error)); return; }
-    person = null; setRoster(res); $("renameForm").hidden = true;
-    openPerson(nn); toast("已改名：" + old + " → " + nn);
-  }catch(err){ toast(errText("network")); }
-};
-$("removeBtn").onclick = () => {
-  $("renameForm").hidden = true;
-  $("removeText").textContent = "删除 " + person.name + "？他在技术和体能测试的记录会一起清掉，删除后不能还原。";
-  $("removeBox").hidden = false;
-};
-$("removeNo").onclick = () => { $("removeBox").hidden = true; };
-$("removeYes").onclick = async () => {
-  const n = person.name;
-  $("removeYes").disabled = true;
-  try{
-    const res = await apiPost({action:"remove", name:n});
-    if (!res.ok){ toast(errText(res.error)); return; }
-    person = null; $("person").hidden = true; $("removeBox").hidden = true;
-    setRoster(res); window.scrollTo({top:0}); toast("已删除 " + n);
-  }catch(err){ toast(errText("network")); }
-  finally{ $("removeYes").disabled = false; }
-};
-
-/* ---------- 找人 ---------- */
-function showFinder(show){ $("finder").hidden = !show; }
-$("switchBtn").onclick = () => { showFinder(true); window.scrollTo({top:0}); if (pin) $("filterIn").focus(); else { $("nameIn").value=""; $("nameIn").focus(); } };
-$("findForm").onsubmit = e => { e.preventDefault(); const n=$("nameIn").value.trim(); if (n) openPerson(n); };
-
-function showPerson(p){
-  person = p; openSet = null;
-  $("renameForm").hidden = true; $("removeBox").hidden = true;
-  render(); renderRecent(); if (pin) renderRoster();
-  $("person").hidden = false;
-  if (!pin) showFinder(false);
-  $("person").scrollIntoView({block:"start"});
-}
-async function openPerson(name){
+/* 打开个人页 */
+async function openPerson(name, push){
   if (pin && people.length){
-    const p = people.find(x=>x.name.toLowerCase()===name.toLowerCase());
-    if (p){ showPerson(p); return; }
+    const p = people.find(x=>x.name.toLowerCase()===String(name).toLowerCase());
+    if (p){ showPerson(p, push); return; }
   }
   $("findErr").hidden = true; $("loading").hidden = false; $("findBtn").disabled = true;
   try{
     const res = await apiGet({action:"person", name});
-    if (!res.ok){ $("findErr").textContent = errText(res.error); $("findErr").hidden = false; return; }
+    if (!res.ok){ $("findErr").textContent = errText(res.error); $("findErr").hidden = false; if (!push) goHome(false); return; }
     pushRecent(res.name); store.set("sanda_last", res.name, true);
-    showPerson(res);
+    showPerson(res, push);
   }catch(err){ $("findErr").textContent = errText("network"); $("findErr").hidden = false; }
   finally{ $("loading").hidden = true; $("findBtn").disabled = false; }
 }
+function showPerson(p, push){
+  if (push) history.pushState({p:p.name, fromHome:true}, "", "#" + encodeURIComponent(p.name));
+  person = p; openSet = null;
+  $("removeBox").hidden = true; $("manage").open = false; $("renameIn").value = p.name;
+  showTab("tech");
+  renderDetail(); showScreen("detail");
+}
 
-/* ---------- 画面 ---------- */
+/* 个人页 */
 function lvlHTML(v){ const i=TECH.indexOf(v); return '<span class="lvl'+(i>0?' v'+i:'')+'"><span class="pips"><i></i><i></i><i></i></span>'+(v||"未开始")+'</span>'; }
 function meterHTML(items){
   const n=items.length||1, c=[0,0,0,0]; items.forEach(t=>c[Math.max(0,TECH.indexOf(t.v))]++);
   return '<div class="meter" aria-hidden="true">'+[3,2,1].map(i=>c[i]?'<i class="m'+i+'" style="width:'+(c[i]/n*100)+'%"></i>':'').join('')+'</div>';
 }
-
-function render(){
+function renderDetail(){
+  if (!person) return;
   const coach = !!pin;
+  $("backBtn").textContent = coach ? "名单" : "换人";
   $("pName").textContent = person.name;
-  $("pMode").textContent = coach ? "教练模式" : "只能查看";
+  $("pMode").textContent = coach ? "教练模式：点一下就保存" : "只能查看";
   $("pMode").className = "mode" + (coach ? " on" : "");
-  $("acts").hidden = !coach;
+  $("manage").hidden = !coach;
 
   const {chapters, main, cur, levels, fitCur} = summary(person);
   if (!openSet){ openSet = new Set(); if (cur) openSet.add("t:"+cur.key); if (fitCur) openSet.add("f:"+fitCur.key); }
@@ -476,7 +467,7 @@ function render(){
     b.innerHTML = '<span class="dot">'+(state==="done"?"✓":i)+'</span>'+esc(SHORT[g.key]||g.key);
     b.setAttribute("aria-label", g.key + (state==="done"?"，已过关":state==="now"?"，现在练":""));
     b.onclick = ()=>{
-      showTab("tech"); openSet.add("t:"+g.key); render();
+      showTab("tech"); openSet.add("t:"+g.key); renderDetail();
       const el=document.querySelector('[data-k="t:'+CSS.escape(g.key)+'"]'); if (el) el.scrollIntoView({behavior:"smooth",block:"start"});
     };
     route.appendChild(b);
@@ -486,12 +477,10 @@ function render(){
 
   const fitLine = '体能测试：' + (fitCur ? esc(fitCur.key)+'，达标 '+fitCur.items.filter(x=>x.v==="达标").length+'/'+fitCur.items.length : '三级全部达标');
   if (cur){
-    const s = gateStats(cur);
-    const todo = cur.items.filter(t=>t.core && !passed(t.v));
+    const s = gateStats(cur), todo = cur.items.filter(t=>t.core && !passed(t.v));
     $("next").innerHTML = '<h3>现在练：<span>'+esc(cur.key)+'</span></h3>'
       + '<p>关卡 '+s.done+'/'+s.total+'。把下面这些练到「会用」，这一章就过关：</p>'
-      + '<ul>'+todo.map(t=>'<li>'+esc(t.name)+'</li>').join('')+'</ul>'
-      + '<p>'+fitLine+'</p>';
+      + '<ul>'+todo.map(t=>'<li>'+esc(t.name)+'</li>').join('')+'</ul><p>'+fitLine+'</p>';
   } else {
     $("next").innerHTML = '<h3>五章全部过关</h3><p>继续练进阶拳法，把动作练到「实战」。</p><p>'+fitLine+'</p>';
   }
@@ -502,7 +491,7 @@ function render(){
     const cnt = !chap ? '练过 '+g.items.filter(t=>t.v).length+'/'+g.items.length : ok ? '已过关' : '关卡 '+s.done+'/'+s.total;
     tl.appendChild(section("t:"+g.key, g.key, cnt, ok, meterHTML(g.items), g.items.map(t=>{
       const r=document.createElement("div"); r.className="row";
-      r.innerHTML='<div class="top"><span class="nm">'+esc(t.name)+(t.core?'<span class="gate">关卡</span>':'')+'</span>'+(coach?'':lvlHTML(t.v))+'</div>';
+      r.innerHTML='<div class="tp"><span class="nm">'+esc(t.name)+(t.core?'<span class="gate">关卡</span>':'')+'</span>'+(coach?'':lvlHTML(t.v))+'</div>';
       if (coach) r.appendChild(seg(["未开始","会做","会用","实战"], Math.max(0,TECH.indexOf(t.v)), i=>save("tech",t,TECH[i])));
       return r;
     })));
@@ -514,13 +503,12 @@ function render(){
     const meter='<div class="meter" aria-hidden="true">'+(n?'<i class="m3" style="width:'+(n/g.items.length*100)+'%"></i>':'')+'</div>';
     fl.appendChild(section("f:"+g.key, g.key, ok?'可以晋级':'达标 '+n+'/'+g.items.length, ok, meter, g.items.map(f=>{
       const r=document.createElement("div"); r.className="row";
-      r.innerHTML='<div class="top"><span class="nm">'+esc(f.item)+'</span>'+(coach?'':(f.v==="达标"?'<span class="fitok">✓ 达标</span>':'<span class="fitno">未达标</span>'))+'</div><div class="std">'+esc(f.std)+'</div>';
+      r.innerHTML='<div class="tp"><span class="nm">'+esc(f.item)+'</span>'+(coach?'':(f.v==="达标"?'<span class="fitok">✓ 达标</span>':'<span class="fitno">未达标</span>'))+'</div><div class="std">'+esc(f.std)+'</div>';
       if (coach) r.appendChild(seg(["未达标","达标"], f.v==="达标"?1:0, i=>save("fit",f,i?"达标":""), [0,3]));
       return r;
     })));
   });
 }
-
 function section(key, title, count, ok, meter, rows){
   const d=document.createElement("details"); d.className="ch"; d.dataset.k=key;
   d.open = openSet.has(key);
@@ -529,7 +517,6 @@ function section(key, title, count, ok, meter, rows){
   d.addEventListener("toggle", ()=>{ d.open ? openSet.add(key) : openSet.delete(key); });
   return d;
 }
-
 function seg(labels, cur, onPick, colors){
   const s=document.createElement("div"); s.className="seg"; s.setAttribute("role","group");
   labels.forEach((l,i)=>{
@@ -541,23 +528,48 @@ function seg(labels, cur, onPick, colors){
   });
   return s;
 }
-
 async function save(kind, rec, v){
   const who = person, old = rec.v; rec.v = v;
-  const y = window.scrollY; render(); renderRoster(); window.scrollTo(0,y);
+  const y = window.scrollY; renderDetail(); window.scrollTo(0,y);
   const body = {action:"set", kind, name:who.name, v};
   if (kind==="tech") body.id = rec.id; else { body.level = rec.level; body.item = rec.item; }
   try{
     const res = await apiPost(body);
     if (!res.ok) throw new Error(res.error);
-    toast("已保存：" + who.name + " 的" + (kind==="tech" ? rec.name : rec.item) + "，" + (v || (kind==="tech"?"未开始":"未达标")));
+    toast("已保存：" + (kind==="tech" ? rec.name : rec.item) + "，" + (v || (kind==="tech"?"未开始":"未达标")));
   }catch(err){
-    rec.v = old; const y2=window.scrollY; if (person===who) render(); renderRoster(); window.scrollTo(0,y2);
-    const code = err.message==="Failed to fetch" ? "network" : (err.message||"network");
+    rec.v = old; if (person===who){ const y2=window.scrollY; renderDetail(); window.scrollTo(0,y2); }
+    const code = codeOf(err);
     toast("没保存：" + errText(code));
-    if (code==="bad_pin" || code==="locked") setCoach(false);
+    if (code==="bad_pin" || code==="locked") logout();
   }
 }
+
+/* 改名、删除 */
+$("renameForm").onsubmit = async e => {
+  e.preventDefault();
+  const nn = $("renameIn").value.trim(), old = person.name;
+  if (!nn || nn===old) return;
+  try{
+    const res = await apiPost({action:"rename", name:old, newName:nn});
+    if (!res.ok){ toast(errText(res.error)); return; }
+    person = null; setRoster(res);
+    const p = people.find(x=>x.name===nn);
+    if (p){ history.replaceState({p:nn, fromHome:true}, "", "#"+encodeURIComponent(nn)); showPerson(p,false); }
+    toast("已改名：" + old + " → " + nn);
+  }catch(err){ toast(errText("network")); }
+};
+$("removeBtn").onclick = () => { $("removeText").textContent = "删除 " + person.name + "？他在技术和体能测试的记录会一起清掉，删除后不能还原。"; $("removeBox").hidden = false; };
+$("removeNo").onclick = () => { $("removeBox").hidden = true; };
+$("removeYes").onclick = async () => {
+  const n = person.name; $("removeYes").disabled = true;
+  try{
+    const res = await apiPost({action:"remove", name:n});
+    if (!res.ok){ toast(errText(res.error)); return; }
+    setRoster(res); goHome(true); toast("已删除 " + n);
+  }catch(err){ toast(errText("network")); }
+  finally{ $("removeYes").disabled = false; }
+};
 
 /* 分页 */
 function showTab(t){
@@ -571,16 +583,22 @@ $("tabTech").onclick = () => showTab("tech");
 $("tabFit").onclick = () => showTab("fit");
 
 /* 启动 */
-if (!API){ $("setup").hidden = false; $("finder").hidden = true; }
-else if (pin){
-  setCoach(true);
-  $("rosterCount").textContent = "读取中…";
-  apiPost({action:"login"}).then(r=>{ if (r.ok) setRoster(r); else setCoach(false); }).catch(()=>{ toast(errText("network")); });
-} else {
-  setCoach(false);
-  const last = store.get("sanda_last");
-  if (last) openPerson(last);
-}
+(function start(){
+  if (!API){ $("setup").hidden = false; $("memberBox").hidden = true; return; }
+  const hashName = decodeURIComponent(location.hash.slice(1));
+  if (hashName) history.replaceState({p:hashName}, "", location.href);
+  renderHome();
+  if (pin){
+    $("rosterCount").textContent = "读取中…";
+    apiPost({action:"login"}).then(r=>{
+      if (!r.ok){ logout(); return; }
+      setRoster(r);
+      if (hashName) openPerson(hashName, false);
+    }).catch(()=>toast(errText("network")));
+  } else if (hashName){
+    openPerson(hashName, false);
+  }
+})();
 </script>
 </body>
 </html>
