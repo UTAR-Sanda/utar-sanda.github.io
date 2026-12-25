@@ -7,227 +7,266 @@
 <title>UTAR 散打基础训练手册</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:title" content="UTAR 散打基础训练手册">
-<meta property="og:description" content="金宝优大武术团 · 散打新人基础训练手册">
+<meta property="og:description" content="金宝优大武术团散打新人基础训练手册">
 <meta property="og:image" content="https://utar-sanda.github.io/logo-full.jpg">
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
 <style>
-/* Layout: a training-log ledger — tally strip on top, filter rails, then one card per technique like an index card in a coach's box; cards with motion open an inline animated diagram */
+/* 版面：首页 = 训练路线（五章由上往下练）；章节页 = 可以快速扫过的动作清单，点开才看细节。
+   每个章节、每个动作都有自己的网址：#ch3、#t60（可以直接传给队友）。颜色和进度页一致。 */
 :root{
-  --bg:#f5f3f0; --surface:#ffffff; --ink:#1c1a1a; --muted:#6b6461; --line:#e2ddd8;
-  --accent:#8f6400; --accent-soft:#f6ecd2; --blue:#2453a6; --stage:#faf8f6;
-  --a:#1f7a52; --a-soft:#e1f1e8; --b:#a56a00; --b-soft:#f8ecd3; --c:#8a8380; --c-soft:#ece9e6;
-  --f-display:"Noto Serif SC","Songti SC",serif;
+  --bg:#f3f1ee; --surface:#fff; --ink:#191717; --muted:#6a6360; --line:#e3ded9; --soft:#efebe7;
+  --gold:#c8961e; --accent:#7a5800; --gold-soft:#f7ecd0; --blue:#2453a6; --stage:#faf8f6;
+  --s1:#3d6fc4; --s2:#9a6a00; --s3:#1f7a52; --red:#b3261e; --red-soft:#fbe9e7;
+  --f-display:"Noto Serif SC","Songti SC","STSong",serif;
   --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,monospace;
+  --bar:56px; --strip:52px;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#141212; --surface:#1d1a1a; --ink:#efebe8; --muted:#a39b97; --line:#332e2d;
-  --accent:#e3b341; --accent-soft:#3a2f14; --blue:#6f9cf0; --stage:#171515;
-  --a:#5cc792; --a-soft:#173326; --b:#e0a83a; --b-soft:#3a2c12; --c:#a39b97; --c-soft:#2a2625; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#141212; --surface:#1d1a1a; --ink:#efebe8; --muted:#a39b97; --line:#332e2d;
-  --accent:#e3b341; --accent-soft:#3a2f14; --blue:#6f9cf0; --stage:#171515;
-  --a:#5cc792; --a-soft:#173326; --b:#e0a83a; --b-soft:#3a2c12; --c:#a39b97; --c-soft:#2a2625; color-scheme:dark}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
-.wrap{max-width:860px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
-header{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;background:#000;border-radius:14px;padding:16px 18px;border-bottom:3px solid #d4a22a}
-.logo{height:76px;width:auto;display:block;flex:none}
-.htext{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 12em}
-header .eyebrow{color:#e6b84a}
-header h1{color:#f4d27a}
-@media (max-width:480px){.logo{height:60px}}
-.eyebrow{font-size:12px;letter-spacing:.12em;color:var(--accent);font-weight:700}
-h1{font-family:var(--f-display);font-weight:900;font-size:clamp(28px,7vw,40px);line-height:1.15;margin:0;text-wrap:balance}
-.sub{color:var(--muted);margin:0;max-width:60ch}
-.tally{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.tally div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column}
-.tally b{font-family:var(--f-mono);font-size:22px;font-variant-numeric:tabular-nums}
-.tally span{font-size:12px;color:var(--muted)}
-.tally .ta b{color:var(--a)} .tally .tb b{color:var(--b)} .tally .tc b{color:var(--c)}
-.filters{display:flex;flex-direction:column;gap:10px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row label{font-size:12px;color:var(--muted);width:3.5em;flex:none}
-.chip{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.count{font-size:13px;color:var(--muted)}
-.list{display:flex;flex-direction:column;gap:12px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;min-width:0}
-.grade{grid-row:span 3;width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:22px}
-.g训{background:var(--accent-soft);color:var(--accent)}
-.gA{background:var(--a-soft);color:var(--a)} .gB{background:var(--b-soft);color:var(--b)} .gC{background:var(--c-soft);color:var(--c)}
-.title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;min-width:0}
-.num{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
-.title h2{font-family:var(--f-display);font-size:18px;margin:0;font-weight:700}
-.en{font-size:13px;color:var(--muted)}
-.meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.tag{font-size:12px;padding:1px 8px;border-radius:4px;background:var(--bg);color:var(--muted)}
-.tag.src{background:var(--accent-soft);color:var(--accent)}
-.btn{font:inherit;font-size:12px;font-weight:700;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:4px;padding:1px 10px;cursor:pointer}
-.btn[aria-expanded="true"],.btn.on{background:var(--accent);color:var(--surface)}
-.body{grid-column:2;display:flex;flex-direction:column;gap:6px;min-width:0}
-.body p{margin:0}
-.body .k{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-right:6px}
-.motion{grid-column:1/-1;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:var(--stage);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121111; --surface:#1c1a19; --ink:#efebe8; --muted:#a59d99; --line:#2f2b29; --soft:#262321;
+  --gold:#e0b040; --accent:#f0c860; --gold-soft:#3a2f14; --blue:#6f9cf0; --stage:#171515;
+  --s1:#8fb3f5; --s2:#e6b04a; --s3:#5cc792; --red:#f2b8b5; --red-soft:#3b1d1b; color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--bar) + var(--strip) + 10px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.65}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:var(--accent);text-underline-offset:3px}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0}
+h1,h2{font-family:var(--f-display);font-weight:700;line-height:1.3;text-wrap:balance}
+
+.bar{position:sticky;top:0;z-index:10;background:#000;color:#fff;border-bottom:3px solid #d4a22a;padding:0 max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))}
+.bar>div{max-width:1080px;margin:0 auto;height:calc(var(--bar) - 3px);display:flex;align-items:center;gap:8px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;flex:1;min-width:0;font-family:var(--f-display);font-weight:700;font-size:17px;white-space:nowrap}
+.brand img{height:38px;width:auto;display:block}
+.bar .act{color:#e6b84a;background:none;border:1px solid #6b5213;border-radius:999px;min-height:36px;padding:0 14px;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+
+.shell{max-width:1080px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right,0px)) 40px max(14px,env(safe-area-inset-left,0px))}
+.nav{position:sticky;top:calc(var(--bar) - 1px);z-index:9;background:var(--bg);margin:0 -14px;padding:8px 14px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;height:var(--strip)}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;display:flex;align-items:center;min-height:36px;padding:0 13px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:14px;border:1px solid var(--line);background:var(--surface)}
+.nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.nav b{display:none}
+main{display:flex;flex-direction:column;gap:14px;padding-top:6px;min-width:0}
+main:focus{outline:none}
+.home .nav{display:none}
+.home main{padding-top:20px}
+
+/* 首页 */
+.hello h1{font-size:clamp(28px,8vw,40px)}
+.hello p{color:var(--muted);margin-top:8px;max-width:36em}
+.search{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:13px 16px;font-size:16px}
+.me{background:var(--gold-soft);border-radius:14px;padding:14px 16px}
+.me h2{font-family:var(--f-body);font-size:17px}
+.me p{font-size:14px;margin-top:2px}
+.me .links{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:8px;font-size:14px}
+.me .links button{background:none;border:0;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips a{background:var(--surface);color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;min-height:36px;display:inline-flex;align-items:center;padding:2px 14px;font-size:15px}
+.path{list-style:none;padding:0;position:relative}
+.path li{position:relative}
+.path li:not(:last-child)::before{content:"";position:absolute;left:20px;top:44px;bottom:-10px;width:4px;background:var(--line)}
+.path li.done:not(:last-child)::before{background:var(--gold)}
+.path a{display:grid;grid-template-columns:44px 1fr auto;gap:0 14px;padding:10px 0;color:var(--ink);text-decoration:none;align-items:start}
+.path .dot{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-weight:700;font-size:17px;position:relative}
+.path .done .dot{background:var(--gold);border-color:var(--gold);color:#1a1300}
+.path .now .dot{border:3px solid var(--gold);box-shadow:0 0 0 5px var(--gold-soft)}
+.path strong{font-size:18px;line-height:1.4}
+.path small{display:block;color:var(--muted);font-size:14px;line-height:1.5}
+.path em{font-style:normal;font-size:13px;color:var(--muted);padding-top:4px;white-space:nowrap}
+.path .now em{color:var(--accent);font-weight:700}
+.sect{font-size:20px;margin-top:14px}
+.also{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.also a{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);text-decoration:none}
+.also strong{display:block}
+.also small{color:var(--muted);font-size:14px;line-height:1.5;display:block}
+.files{list-style:none;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.files li+li{border-top:1px solid var(--line)}
+.files a{display:block;padding:11px 14px;color:var(--ink);text-decoration:none}
+.files a span{text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
+.files small{display:block;color:var(--muted);font-size:13px}
+
+/* 章节 */
+.chhead h1{font-size:28px}
+.chhead p{color:var(--muted);margin-top:6px;max-width:44em}
+.chhead .gate{color:var(--ink)}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
+.tools button{background:none;border:0;padding:8px 0;color:var(--accent);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.moves{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:clip}
+.mv+.mv{border-top:1px solid var(--line)}
+.mv>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:30px 1fr 18px;gap:0 12px;padding:13px 14px;align-items:start}
+.mv>summary::-webkit-details-marker{display:none}
+.mv>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translate(2px,7px) rotate(45deg);transition:transform .2s}
+.mv[open]>summary::after{transform:translate(2px,11px) rotate(-135deg)}
+.mv .no{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:var(--soft)}
+.mv .no.core{background:var(--gold);color:#1a1300}
+.mv h2{font-family:var(--f-body);font-size:17px;line-height:1.5}
+.mv .sum{display:block;color:var(--muted);font-size:14px;line-height:1.55}
+.mv:not([open]) .sum{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mv[open]>summary{background:var(--soft)}
+.mv[open] .sum{color:var(--ink)}
+.tagcore{font-size:12px;font-weight:700;color:var(--accent);background:var(--gold-soft);border-radius:5px;padding:1px 7px;margin-left:6px;white-space:nowrap;vertical-align:1px}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-size:13px;margin-top:3px;color:var(--muted)}
+.lvl i{width:9px;height:9px;border-radius:2px;border:1px solid var(--line);background:var(--soft)}
+.lvl .p{display:flex;gap:3px}
+.lvl.v1{color:var(--s1)}.lvl.v2{color:var(--s2)}.lvl.v3{color:var(--s3)}
+.lvl.v1 i:nth-child(-n+1),.lvl.v2 i:nth-child(-n+2),.lvl.v3 i{background:currentColor;border-color:currentColor}
+.in{padding:14px 14px 18px;display:flex;flex-direction:column;gap:16px}
+.in h3{font-size:15px;margin-bottom:4px}
+.in .en{color:var(--muted);font-size:14px}
+.in ol,.why,.rule-ol{padding-left:1.5em;display:flex;flex-direction:column;gap:6px}
+.in ol li::marker,.rule-ol li::marker{color:var(--accent);font-weight:700}
+.bad{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px}
+.bad li{padding-left:1.5em;position:relative}
+.bad li::before{content:"✕";position:absolute;left:2px;color:var(--red);font-weight:700}
+.goal{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;font-size:15px}
+.goal dt{font-weight:700}
+.goal dt.me1{color:var(--accent)}
+.goal .at{font-size:12px;font-weight:700;color:var(--accent);display:block}
+.row{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center}
+.row a{font-size:15px}
+.pill{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:36px;display:inline-flex;align-items:center;padding:2px 14px;font-size:14px;text-decoration:none}
+.vid{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.btn{font-size:14px;font-weight:700;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:10px;min-height:38px;padding:4px 14px}
+.btn.on{background:var(--accent);color:var(--surface)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.pager a{border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-decoration:none;color:var(--ink);background:var(--surface);font-weight:700}
+.pager small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.pager a:last-child{text-align:right;grid-column:2}
+
+/* 动作示意 */
+.motion{border:1px solid var(--line);border-radius:12px;background:var(--stage);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .motion svg{width:100%;height:auto;display:block;max-height:300px}
 .mbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.step{font-family:var(--f-display);font-weight:700;font-size:15px;flex:1;min-width:10em}
+.step{font-weight:700;font-size:15px;flex:1;min-width:10em}
 .steps{display:flex;gap:6px;flex-wrap:wrap}
-.steps .chip{font-size:12px;padding:2px 10px}
-.legend{font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap}
+.chip{font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:34px;padding:3px 12px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:4px 14px;flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-.vids{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
-.vids a{color:var(--accent);font-size:13px;font-weight:500;text-underline-offset:3px;overflow-wrap:anywhere}
-.vids a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.modes{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-.chapters{display:flex;gap:8px;flex-wrap:wrap}
-.chapters .chip{font-size:14px;padding:6px 14px}
-.chhead{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.chhead h2{font-family:var(--f-display);font-size:22px;margin:0}
-.chhead p{margin:0;color:var(--muted)}
-.gate{font-size:14px}
-.gate b{color:var(--accent)}
-.ord{grid-row:span 3;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:900;font-size:18px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
-.ord.core{background:var(--accent);color:var(--surface);border-color:var(--accent)}
-.tag.core{background:var(--accent);color:var(--surface);font-weight:700}
-.body ol,.body ul{margin:2px 0 0;padding-left:1.4em;display:flex;flex-direction:column;gap:2px}
-.std{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:2px}
-.std div{background:var(--bg);border-radius:6px;padding:8px 10px;font-size:13px;min-width:0}
-.std b{display:block;font-size:12px;color:var(--accent);letter-spacing:.06em}
-.pre{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
-@media (max-width:480px){.std{grid-template-columns:1fr}.ord{grid-row:auto;width:34px;height:34px;font-size:16px}}
-.lvnav{display:flex;gap:8px;flex-wrap:wrap}
-.lvnav .chip{font-size:14px;padding:6px 14px}
-.fsec{font-family:var(--f-display);font-size:20px;margin:10px 0 0;padding-bottom:4px;border-bottom:2px solid var(--line)}
-.fcard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
-.fcard h3{font-family:var(--f-display);font-size:18px;margin:0}
-.fcard .why{margin:0;padding-left:1.2em;color:var(--muted);font-size:14px;display:flex;flex-direction:column;gap:2px}
-.tbl{overflow-x:auto;max-width:100%}
-.tbl table{width:100%;border-collapse:collapse;font-size:14px}
-.tbl th{text-align:left;font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.04em;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-.tbl td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-.tbl tr:last-child td{border-bottom:none}
+
+/* 规则、体能、术语 */
+.block{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.block h3{font-size:17px}
+.block p{max-width:46em}
+.key{background:var(--gold-soft);border-color:transparent}
+.tbl table{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--muted);font-weight:500;padding:4px 14px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0;padding-bottom:0}
 .tbl td:first-child{font-weight:700;min-width:5.5em}
-.tbl td.dose{white-space:nowrap;font-variant-numeric:tabular-nums}
-.lvhead{background:var(--ink);color:var(--bg);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
-.lvhead h2{font-family:var(--f-display);font-size:22px;margin:0}
-.lvhead p{margin:0;opacity:.85}
-.fcard.std{border-left:4px solid var(--accent)}
-.exl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.ex{border-bottom:1px solid var(--line)}
-.ex:last-child{border-bottom:none}
-.ex summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 12px;align-items:baseline}
+@media (max-width:600px){
+  .tbl thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tbl tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}
+  .tbl tr:first-child{padding-top:0}.tbl tr:last-child{border-bottom:0;padding-bottom:0}
+  .tbl td,.tbl td:first-child{display:block;padding:0;border:0;min-width:0}
+  .tbl td:not(:first-child)[data-l]::before{content:attr(data-l) "：";color:var(--muted);font-size:14px}
+  .tbl td:empty{display:none}
+}
+.lv{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.lv button{border:0;background:none;border-radius:9px;min-height:42px;color:var(--muted);font-weight:700;font-size:15px}
+.lv button[aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.ex{border-top:1px solid var(--line)}
+.ex summary{cursor:pointer;list-style:none;padding:10px 0;display:grid;grid-template-columns:1fr 18px;gap:0 10px}
 .ex summary::-webkit-details-marker{display:none}
-.ex summary::before{content:"＋";grid-row:span 2;color:var(--accent);font-weight:700;margin-right:2px;display:none}
-.ex .exn{min-width:0}
-.ex .exn b::before{content:"▸ ";color:var(--accent)}
-.ex[open] .exn b::before{content:"▾ "}
-.ex .dose{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap;text-align:right}
-.ex .tipline{grid-column:1/-1;font-size:13px;color:var(--muted)}
-.ex[open] .tipline{display:none}
-.ex summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.ex[open]{background:var(--bg)}
-.ex>p.tip{margin:0 12px 4px;font-size:13px;color:var(--accent);font-weight:700}
-.ex ol{margin:0 12px 8px;padding-left:1.4em;display:flex;flex-direction:column;gap:2px;font-size:14px}
-.ex .vlink{display:inline-block;margin:0 12px 12px;color:var(--accent);font-weight:700;font-size:14px;text-underline-offset:3px}
-@media (max-width:480px){.tbl td.dose{white-space:normal}}
-.empty,.note{color:var(--muted);text-align:center;padding:32px 12px;border:1px dashed var(--line);border-radius:10px}
-@media (max-width:480px){.tally{grid-template-columns:repeat(2,1fr)}.card{grid-template-columns:1fr}.grade{grid-row:auto;width:34px;height:34px;font-size:18px}.body{grid-column:1}}
-@media (prefers-reduced-motion:reduce){.motion{scroll-behavior:auto}}
-.dls{display:flex;flex-direction:column;gap:6px}.dl{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.dl a{color:var(--accent);font-weight:700;text-underline-offset:3px}.dl span{font-size:13px;color:var(--muted)}
-.foot{max-width:860px;margin:0 auto;padding:0 16px 32px;font-size:12px;color:var(--muted)}
+.ex summary::after{content:"";grid-column:2;grid-row:1;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translate(3px,7px) rotate(45deg)}
+.ex[open] summary::after{transform:translate(3px,11px) rotate(-135deg)}
+.ex .dose{color:var(--accent);font-weight:500;font-size:15px}
+.ex .tip{display:block;color:var(--muted);font-size:14px}
+.ex .how{padding:0 0 14px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.ex .how ol{padding-left:1.5em}
+.why{color:var(--muted);font-size:15px}
+.note,.foot{color:var(--muted);font-size:14px}
+.empty{color:var(--muted);text-align:center;padding:32px 12px}
+.hits{list-style:none;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.hits li+li{border-top:1px solid var(--line)}
+.hits a,.hits div{display:block;padding:12px 14px;color:var(--ink);text-decoration:none}
+.hits small{display:block;color:var(--muted);font-size:14px;line-height:1.5}
+.foot{max-width:1080px;margin:0 auto;padding:0 14px 40px}
+
+@media (min-width:900px){
+  :root{--strip:0px}
+  .shell{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 40px;align-items:start;padding-top:28px}
+  .nav,.home .nav{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;height:auto;top:calc(var(--bar) + 28px);overflow:visible}
+  .nav a{border:0;background:none;border-radius:8px;font-size:15px}
+  .nav b{display:block;font-size:13px;color:var(--muted);font-weight:500;padding:12px 13px 2px}
+  main,.home main{padding-top:0;max-width:760px}
+  .brand{font-size:19px}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:auto}}
 </style>
 </head>
-<body>
-
-<div class="wrap">
-  <header>
-    <img class="logo" src="logo.jpg" alt="UTAR Kampar Wushu Club 金宝优大武术团" width="124" height="76">
-    <div class="htext">
-    <div class="eyebrow" id="eyebrow">UTAR 散打基础 MANUAL</div>
-    <h1 id="h1">散打技术库</h1>
-    <div class="modes" style="display:none" role="group" aria-label="视图">
-      <button class="chip" type="button" id="mode-manual">手册（新人）</button>
-      <button class="chip" type="button" id="mode-coach">教练（素材库）</button>
-    </div>
-    <p class="sub" id="subCoach" hidden>从 Boxing、MMA、BJJ 里练过的动作，按散打规则重新评级。A 直接能用，B 需要改，C 不适用；标"训"的是体能和专项训练方法。每条附示范视频链接，点开会在新页面播放。</p>
-    </div>
-  </header>
-
-  <p class="sub" id="subManual">按章节一步步练：站架、步法、拳法、腿法、摔法。每章标「关卡」的核心动作全部达到「会用」，才进入下一章；其他动作可以边学下一章边补。体能与专项训练全程同步进行。</p>
-  <div class="dls"><p class="dl"><a href="progress.html">📋 新人进度（手机查看）</a><span>输入名字看自己练到哪一章、体能测试达标了几项；教练登录后可以直接改</span></p>
-  <p class="dl"><a href="utar-sanda-progress.xlsx" download>⬇ 空白进度表（Excel）</a><span>离线备用：没有网络或其他队伍要用时</span></p>
-  <p class="dl"><a href="maintenance-guide.pdf" download>⬇ 维护与交接指南（PDF）</a><span>给负责人：怎么改内容、加动作、换届交接</span></p>
-  <p class="dl"><a href="iwuf-sanda-rules-2024.pdf" download>⬇ 武术散打规则和裁判法（IWUF 2024，PDF）</a><span>完整官方规则，中英对照</span></p>
-  <p class="dl"><a href="iwuf-sanda-rules-lecture-2024.pptx" download>⬇ 规则与裁判法讲解（PPT）</a><span>IWUF 2024 国际裁判培训班讲义，附图片说明</span></p></div>
-  <nav class="chapters" id="chapters" aria-label="章节"></nav>
-  <div id="coachUI" hidden>
-  <section class="tally" aria-label="评级统计">
-    <div><b id="tAll">–</b><span>全部</span></div>
-    <div class="ta"><b id="tA">–</b><span>A 直接用</span></div>
-    <div class="tb"><b id="tB">–</b><span>B 需要改</span></div>
-    <div class="tc"><b id="tC">–</b><span>C 不适用</span></div>
-  </section>
-
-  <section class="filters" aria-label="筛选">
-    <div class="row" id="fCat"><label>类别</label></div>
-    <div class="row" id="fRate"><label>评级</label></div>
-    <div class="row" id="fSrc"><label>来源</label></div>
-    <div class="count" id="count"></div>
-  </section>
-  </div>
-
-  <section class="list" id="list">
-    <div class="note" id="status">正在载入手册…</div>
-  </section>
+<body class="home">
+<header class="bar"><div>
+  <a class="brand" href="#"><img src="logo.jpg" alt="UTAR Kampar Wushu Club 金宝优大武术团" width="62" height="38">散打手册</a>
+  <button class="act" type="button" id="goSearch">搜索</button>
+  <a class="act" href="progress.html">我的进度</a>
+</div></header>
+<div class="shell">
+  <nav class="nav" id="nav" aria-label="章节"></nav>
+  <main id="main" tabindex="-1"><p class="empty">正在载入手册…</p></main>
 </div>
-
 <footer class="foot" id="foot"></footer>
 <script>
-const CATS=["全部","脚步","拳法","腿法","摔法","防守","组合","体能","专项"];
-const RATES=["全部","A","B","C"];
-const SRCS=["全部","Boxing","MMA","BJJ","网上","建议"];
-const state={cat:"全部",rate:"全部",src:"全部",open:null,mode:"manual",ch:7,lv:1};
-let levels={};
-try{const l=parseInt(localStorage.getItem("lv"),10);if(l>=1&&l<=3)state.lv=l;}catch(e){}
-try{const c=parseInt(localStorage.getItem("ch"),10);if(c>=0&&c<=9)state.ch=c;}catch(e){}
-const CHAPTERS=[
- {name:"第 0 章　站架",short:"0 站架",intro:"所有动作的起点。站架不稳，后面每一章都会出问题。"},
- {name:"第 1 章　步法",short:"1 步法",intro:"先学会移动，再学打。步法贯穿之后所有章节，学拳腿摔时也要一直练。"},
- {name:"第 2 章　拳法",short:"2 拳法",intro:"先单拳、再组合，同时学基本防守。散打里拳得 1 分，主要用来控制距离和给腿法、摔法开路。"},
- {name:"第 3 章　腿法",short:"3 腿法",intro:"所有腿法从提膝开始。散打里腿慢会被接腿摔，所以收腿和出腿一样重要。"},
- {name:"第 4 章　摔法",short:"4 摔法",intro:"先学入步和防摔，再学摔。散打摔法膝盖不着地，抱住后 2 秒内要摔成，自己要保持站立才得 2 分。"},
- {name:"体能与专项",short:"体能与专项",intro:"和技术章节同时进行。先选你现在的级别，下面只显示这一级要练的内容和晋级标准。"},
- {name:"进阶拳法　组合拳",short:"2+ 进阶拳法",intro:"拳法章的关卡过了再学，可以和腿法、摔法同时练。拳号：1 Jab、2 Cross、3 前手 Hook、4 后手 Hook、5 前手 Uppercut、6 后手 Uppercut。前 5 个是进攻组合，自己空击或打靶就能练；后面是反击组合，中间有闪避或格挡，要有搭档或拿靶的人喂拳。散打里组合打完要接结尾：低扫、出角或防摔准备，不要停在近距离。"},
- {name:"比赛规则",short:"规则",intro:"先懂规则，才知道为什么散打的动作要这样改。这里是新人需要知道的部分，按 IWUF 2024 规则整理。"},
- {name:"术语表",short:"术语",intro:"手册里中英文混用，看不懂的词在这里查。"},
- {name:"一堂课流程",short:"一堂课",intro:"一堂训练课按什么顺序、每段多久、做什么。教练备课和新人了解训练都看这里。"}];
-function setMode(m){state.mode=m;try{localStorage.setItem("mode",m);}catch(e){}render();}
-document.getElementById("mode-manual").addEventListener("click",()=>setMode("manual"));
-document.getElementById("mode-coach").addEventListener("click",()=>setMode("coach"));
-function buildChapters(){const nav=document.getElementById("chapters");nav.replaceChildren();
-  [7,9,0,1,2,6,3,4,5,8].forEach(i=>{const c=CHAPTERS[i];const b=el("button","chip",c.short);b.type="button";b.id="ch-"+i;b.setAttribute("aria-pressed",String(state.ch===i));
-    b.addEventListener("click",()=>{state.ch=i;state.open=null;try{localStorage.setItem("ch",String(i));}catch(e){}render();});nav.appendChild(b);});}
-let rows=[];
+/* ---------- 设定 ---------- */
+/* PUB = 内容表「发布到网络」的链接，只发布 8 个分页；GID = 各分页编号。换发布链接只改 PUB。 */
+const PUB="https://docs.google.com/spreadsheets/d/e/2PACX-1vQIz4sEcWYxtaoND7H50k0LpOm0L-I8myMBKyG6fAvmmRt7Qb1VqpymFoUtOzQPfSHFOuOwni6X53o4/pub";
+const GID={tech:777000001,plan:1091268160,ex:1161487657,std:322071460,sample:911398581,rules:60643919,glo:189439053,cls:1898754689};
+/* 进度页后台网址，和 progress.html 的 API 一样；用来在手册里显示自己的进度 */
+const API="https://script.google.com/macros/s/AKfycbzCuwxEJUjQmsVIxCgYb7qh1GlIT0QUoJgYKmWOVpnQ5iexcCoxEgkEN07DtiPAGoYc/exec";
+/* 章节介绍文字在这里改 */
+const CHAPTERS={
+ 0:{name:"站架",intro:"所有动作的起点。站架不稳，后面每一章都会出问题。"},
+ 1:{name:"步法",intro:"先学会移动，再学打。步法贯穿之后所有章节，学拳腿摔时也要一直练。"},
+ 2:{name:"拳法",intro:"先单拳、再组合，同时学基本防守。散打里拳得 1 分，主要用来控制距离和给腿法、摔法开路。"},
+ 3:{name:"腿法",intro:"所有腿法从提膝开始。散打里腿慢会被接腿摔，所以收腿和出腿一样重要。"},
+ 4:{name:"摔法",intro:"先学入步和防摔，再学摔。散打摔法膝盖不着地，抱住后 2 秒内要摔成，自己要保持站立才得 2 分。"},
+ 6:{name:"进阶拳法",intro:"拳法章的关卡过了再学，可以和腿法、摔法同时练。拳号：1 Jab、2 Cross、3 前手 Hook、4 后手 Hook、5 前手 Uppercut、6 后手 Uppercut。写明「需要搭档」的组合，中间有闪避或格挡，要有人喂拳；其他的自己空击或打靶就能练。散打里打完要接结尾：低扫、出角或防摔准备，不要停在近距离。"},
+ 5:{name:"体能与专项",intro:"和技术章节同时进行。先选你现在的级别，下面只显示这一级要练的内容和晋级标准。"},
+ 7:{name:"比赛规则",intro:"先懂规则，才知道为什么散打的动作要这样改。这里是新人需要知道的部分，按 IWUF 2024 规则整理。",key:"sanda_rules"},
+ 9:{name:"一堂课流程",intro:"一堂训练课按什么顺序、每段多久、做什么。教练备课和新人了解训练都看这里。",key:"class_flow"},
+ 8:{name:"术语表",intro:"手册里中英文混用，看不懂的词在这里查。",key:"glossary"}};
+const MAIN=[0,1,2,3,4],ORDER=[0,1,2,3,4,6,5,7,9,8];
+const label=c=>c<=4?c+" "+CHAPTERS[c].name:CHAPTERS[c].name;
+const title=c=>c<=4?"第 "+c+" 章　"+CHAPTERS[c].name:CHAPTERS[c].name;
 
-function chips(id,opts,key){
-  const box=document.getElementById(id);
-  opts.forEach(o=>{
-    const b=document.createElement("button");
-    b.className="chip";b.type="button";b.textContent=o;b.id=id+"-"+o;
-    b.setAttribute("aria-pressed",String(state[key]===o));
-    b.addEventListener("click",()=>{state[key]=o;
-      box.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.textContent===o)));
-      render();});
-    box.appendChild(b);
-  });
-}
-chips("fCat",CATS,"cat");chips("fRate",RATES,"rate");chips("fSrc",SRCS,"src");
+/* ---------- 工具 ---------- */
+const $=id=>document.getElementById(id);
+function h(tag,attrs,...kids){const e=document.createElement(tag);
+  for(const k in attrs||{}){const v=attrs[k];if(v==null||v===false)continue;
+    if(k==="class")e.className=v;else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v);}
+  kids.flat().forEach(k=>{if(k!=null&&k!==false)e.append(k);});return e;}
+function el(tag,cls,text){return h(tag,{class:cls},text);}
+const store={get(k){try{return localStorage.getItem(k)||"";}catch(e){return "";}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}},del(k){try{localStorage.removeItem(k);}catch(e){}}};
+const yt=u=>/^https:\/\/(www\.)?youtube\.com\//.test(u||"");
+let toastT;function toast(t){let e=$("toast");if(!e){e=h("div",{id:"toast",role:"status",style:"position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:20"});document.body.append(e);}
+  e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,1900);}
 
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+let rows=[],levels={},me=null,lv=Math.min(3,Math.max(1,parseInt(store.get("lv"),10)||1));
+const opened=new Set();
+const ofCh=c=>rows.filter(r=>r.ch===c).sort((a,b)=>(a.ord||a.n)-(b.ord||b.n));
+/* 「先学」写的是动作名称；名称后来加了括号说明也认得出 */
+function findMove(name){return rows.find(r=>r.name===name)||rows.find(r=>r.name.startsWith(name+"（"))||rows.find(r=>r.name.startsWith(name));}
+
+/* ---------- 我的进度（在进度页查过名字的手机才有） ---------- */
+const TECH=["","会做","会用","实战"],passed=v=>v==="会用"||v==="实战";
+function loadMe(){const n=store.get("sanda_last");if(!n||!API)return;
+  try{const c=JSON.parse(store.get("sanda_me"));if(c&&c.name===n)setMe(c);}catch(e){}
+  fetch(API+"?"+new URLSearchParams({action:"person",name:n})).then(r=>r.json()).then(d=>{
+    if(store.get("sanda_last")!==n)return;
+    if(d.ok){const c={name:d.name,tech:d.tech.map(t=>({id:t.id,core:t.core,ch:t.ch,v:t.v}))};const old=JSON.stringify(me&&me.raw);store.set("sanda_me",JSON.stringify(c));setMe(c);if(JSON.stringify(c)!==old)refresh();}
+    else if(d.error==="not_found"){forgetMe();}}).catch(()=>{});}
+function setMe(c){me={name:c.name,raw:c,v:{}};c.tech.forEach(t=>me.v[t.id]=t.v||"");}
+function forgetMe(){me=null;store.del("sanda_last");store.del("sanda_me");refresh();}
+function gates(c){const g=ofCh(c).filter(r=>r.core);return{all:g,done:me?g.filter(r=>passed(me.v[r.id])):[]};}
+const cleared=c=>{const g=gates(c);return me&&g.all.length>0&&g.done.length===g.all.length;};
+const current=()=>me?MAIN.find(c=>!cleared(c)):undefined;
+function lvl(v){const i=Math.max(0,TECH.indexOf(v||""));return h("span",{class:"lvl"+(i?" v"+i:"")},h("span",{class:"p","aria-hidden":"true"},h("i"),h("i"),h("i")),"我："+(v||"未开始"));}
 
 /* ---------- motion engine ---------- */
 const NS="http://www.w3.org/2000/svg";
@@ -281,7 +320,7 @@ function drawSide(svg,frame){
   for(let x=-100;x<=180;x+=20)sv("line",{x1:x,y1:GY,x2:x-6,y2:GY+6,stroke:"var(--line)","stroke-width":1},svg);
   const g=sv("g",{},svg);
   if(frame.b)drawFigure(g,figure(frame.b,-1),"var(--blue)",true);
-  if(frame.a)drawFigure(g,figure(frame.a,1),"var(--accent)",false);
+  if(frame.a)drawFigure(g,figure(frame.a,1),"var(--gold)",false);
 }
 function foot(g,f,color,front,txt){
   const [x,y,ang]=f;
@@ -309,7 +348,7 @@ function drawTop(svg,frame,m){
     if(l[4]){const t=sv("text",{x:(l[0]+l[2])/2,y:-(l[1]+l[3])/2-5,"text-anchor":"middle","font-size":7,fill:"var(--blue)"},svg);t.textContent=l[4];}});
   const g=sv("g",{},svg);
   if(frame.b)stance(g,frame.b,"var(--blue)",180,true);
-  if(frame.a)stance(g,frame.a,"var(--accent)",0,false);
+  if(frame.a)stance(g,frame.a,"var(--gold)",0,false);
 }
 
 let anim=null;
@@ -326,7 +365,7 @@ function buildMotion(r){
   const labels=[];m.keys.forEach((k,i)=>{if(k.label&&(i===0||k.label!==m.keys[i-1].label))labels.push({i,label:k.label});});
   const stepBtns=labels.map((s,j)=>{const b=el("button","chip",(j+1)+". "+s.label);b.type="button";b.id=`mstep-${r.n}-${j}`;steps.appendChild(b);return b;});
   const lg=el("div","legend");
-  const l1=el("span");l1.appendChild(el("i"));l1.firstChild.style.background="var(--accent)";l1.append(m.aName||"你");
+  const l1=el("span");l1.appendChild(el("i"));l1.firstChild.style.background="var(--gold)";l1.append(m.aName||"你");
   lg.appendChild(l1);
   if(m.keys.some(k=>k.b)){const l2=el("span");l2.appendChild(el("i"));l2.firstChild.style.background="var(--blue)";l2.append(m.bName||"对手");lg.appendChild(l2);}
   lg.appendChild(el("span",null,m.view==="top"?"俯视图：椭圆为脚印，圆点是脚尖，箭头是身体朝向":"侧视图：深色为前侧手脚，浅色为后侧"));
@@ -345,163 +384,168 @@ function buildMotion(r){
   return box;
 }
 
-function videoP(r){const p=el("p","vids");p.appendChild(el("span","k","视频"));r.videos.forEach(v=>{if(!/^https:\/\/(www\.)?youtube\.com\//.test(v.url))return;const a=el("a",null,"▶ "+v.title);a.href=v.url;a.target="_blank";a.rel="noopener";p.appendChild(a);});return p;}
-function table(cols,rows,doseCol){const w=el("div","tbl");const t=el("table");const h=el("tr");cols.forEach(c=>h.appendChild(el("th",null,c)));const th=el("thead");th.appendChild(h);t.appendChild(th);const tb=el("tbody");
-  rows.forEach(r=>{const tr=el("tr");r.forEach((v,i)=>tr.appendChild(el("td",i===doseCol?"dose":null,v||"")));tb.appendChild(tr);});t.appendChild(tb);w.appendChild(t);return w;}
-function exList(rows){
-  const ex={};((levels.exercises&&levels.exercises.items)||[]).forEach(e=>{ex[e.name]=e;});
-  const box=el("div","exl");
-  rows.forEach(r=>{const [name,dose,tip]=r;const e=ex[name];
-    const d=el("details","ex");const s=el("summary");
-    const t=el("span","exn");t.appendChild(el("b",null,name));if(e&&e.en&&e.en!==name)t.appendChild(el("span","en"," "+e.en));s.appendChild(t);
-    s.appendChild(el("span","dose",dose||""));d.appendChild(s);
-    if(tip)d.appendChild(el("p","tip",tip));
-    if(e){if(e.how&&e.how.length){const o=el("ol");e.how.forEach(x=>o.appendChild(el("li",null,x)));d.appendChild(o);}
-      if(e.video&&/^https:\/\/(www\.)?youtube\.com\//.test(e.video)){const a=el("a","vlink","▶ 看示范影片（YouTube）");a.href=e.video;a.target="_blank";a.rel="noopener";d.appendChild(a);}}
-    else d.appendChild(el("p","tip","还没有动作说明。"));
-    if(tip){const tt=el("span","tipline",tip);s.appendChild(tt);}
-    box.appendChild(d);});
-  return box;}
-function renderRules(list,key){
-  const R=levels[key];
-  if(!R){list.appendChild(el("div","empty","内容载入中。"));return;}
-  (R.sections||[]).forEach((sec,i)=>{
-    list.appendChild(el("h2","fsec",sec.title));
-    const c=el("article","fcard"+(i===0?" std":""));
-    if(sec.intro)c.appendChild(el("p",null,sec.intro));
-    if(sec.cols.length===1){const o=el("ol");o.style.margin="0";o.style.paddingLeft="1.4em";o.style.display="flex";o.style.flexDirection="column";o.style.gap="4px";sec.rows.forEach(r=>o.appendChild(el("li",null,r[0])));c.appendChild(o);}
-    else c.appendChild(table(sec.cols,sec.rows,-1));
-    list.appendChild(c);});
-  if(R.source)list.appendChild(el("p","count",R.source));
-  if(key==="sanda_rules"){const p=el("p","dl");const a=el("a",null,"⬇ 下载完整规则：武术散打规则和裁判法（IWUF 2024，PDF）");a.href="iwuf-sanda-rules-2024.pdf";a.setAttribute("download","");p.appendChild(a);p.appendChild(el("span",null,"中英对照，59 页；手册里的规则章只整理了新人需要知道的部分"));list.appendChild(p);const q=el("p","dl");const b=el("a",null,"⬇ 规则与裁判法讲解（IWUF 2024 裁判培训班讲义，PPT）");b.href="iwuf-sanda-rules-lecture-2024.pptx";b.setAttribute("download","");q.appendChild(b);q.appendChild(el("span",null,"逐条讲解怎么判，附比赛照片"));list.appendChild(q);}
-}
-function renderFitness(list,items){
-  const LN=["","一级","二级","三级"];
-  const nav=el("nav","lvnav");nav.setAttribute("aria-label","级别");
-  [1,2,3].forEach(n=>{const lv=levels["l"+n];const b=el("button","chip",lv?lv.name.replace("　"," "):LN[n]);b.type="button";b.id="lv-"+n;b.setAttribute("aria-pressed",String(state.lv===n));
-    b.addEventListener("click",()=>{state.lv=n;try{localStorage.setItem("lv",String(n));}catch(e){}render();});nav.appendChild(b);});
-  list.appendChild(nav);
-  const lv=levels["l"+state.lv];
-  if(lv){const h=el("section","lvhead");h.appendChild(el("h2",null,lv.name));h.appendChild(el("p",null,"时长参考："+lv.dur));h.appendChild(el("p",null,lv.goal));list.appendChild(h);}
-  const key=LN[state.lv];
-  ["体能","专项"].forEach(g=>{
-    const its=items.filter(r=>r.group===g).sort((a,b)=>(a.ord||a.n)-(b.ord||b.n));if(!its.length)return;
-    list.appendChild(el("h2","fsec",g));
-    its.forEach(r=>{const c=el("article","fcard");c.appendChild(el("h3",null,r.name));
-      if(r.freq){const m=el("div","meta");m.appendChild(el("span","tag",r.freq));c.appendChild(m);}
-      const rows=(r.plan&&r.plan[key])||[];
-      if(rows.length){c.appendChild(el("span","k","点动作名称看做法和示范"));c.appendChild(exList(rows));}
-      if(r.why&&r.why.length){c.appendChild(el("span","k","为什么这样练"));const u=el("ul","why");r.why.forEach(x=>u.appendChild(el("li",null,x)));c.appendChild(u);}
-      list.appendChild(c);});
-  });
-  if(lv){
-    list.appendChild(el("h2","fsec",lv.stdTitle||"晋级标准"));
-    const c=el("article","fcard std");c.appendChild(table(["项目","标准"],lv.std||[],-1));
-    if(state.lv<3)c.appendChild(el("p",null,"本级全部达标，并由教练确认动作质量，才进入下一级。时长只是参考，达标比时间重要。"));
-    list.appendChild(c);
-    if(lv.period){list.appendChild(el("h2","fsec","按赛期调整"));const p=el("article","fcard");p.appendChild(table(["时期","调整"],lv.period,-1));list.appendChild(p);}
-    if(lv.sample){list.appendChild(el("h2","fsec","示例课：上肢爆发 + 力量日"));const p=el("article","fcard");p.appendChild(table(["#","内容","组 × 次","休息"],lv.sample,2));p.appendChild(el("p",null,"顺序就是原则 1：先爆发，再力量，最后核心和体能。重量按个人程度选。"));list.appendChild(p);}
-  }
-  const ru=levels.rules;
-  if(ru&&ru.items){list.appendChild(el("h2","fsec","安排原则（所有级别）"));const c=el("article","fcard");const o=el("ol");o.style.margin="0";o.style.paddingLeft="1.4em";ru.items.forEach(x=>o.appendChild(el("li",null,x)));c.appendChild(o);list.appendChild(c);}
-}
-function renderManual(){
-  stopAnim();buildChapters();
-  const list=document.getElementById("list");list.replaceChildren();
-  if(!rows.length){list.appendChild(el("div","empty","手册内容载入中。"));return;}
-  const ch=CHAPTERS[state.ch];
-  const items=rows.filter(r=>r.ch===state.ch).sort((a,b)=>(a.ord||a.n)-(b.ord||b.n));
-  const head=el("section","chhead");head.appendChild(el("h2",null,ch.name));head.appendChild(el("p",null,ch.intro));
-  const core=items.filter(r=>r.core);
-  if(core.length){const g=el("p","gate");g.appendChild(el("b",null,"本章关卡："));g.append(core.map(r=>r.name).join("、")+"。全部达到「会用」才进入下一章。");head.appendChild(g);}
-  list.appendChild(head);
-  if(state.ch===5){renderFitness(list,items);return;}
-  if(state.ch===7){renderRules(list,"sanda_rules");return;}
-  if(state.ch===8){renderRules(list,"glossary");return;}
-  if(state.ch===9){renderRules(list,"class_flow");return;}
-  if(!items.length){list.appendChild(el("div","empty","这一章还没有内容。"));return;}
-  items.forEach((r,i)=>{
-    const c=el("article","card");
-    const train=r.rating==="训";
-    c.appendChild(el("div","ord"+(r.core?" core":""),String(i+1)));
-    const t=el("div","title");t.appendChild(el("h2",null,r.name));if(r.en)t.appendChild(el("span","en",r.en));c.appendChild(t);
-    const m=el("div","meta");
-    if(r.core)m.appendChild(el("span","tag core","关卡"));
-    if(train&&r.level)m.appendChild(el("span","tag",r.level));
-    if(r.motion&&r.motion.keys){const b=el("button","btn","看动作");b.type="button";b.id="mbtn-"+r.n;b.setAttribute("aria-expanded",String(state.open===r.n));
-      b.addEventListener("click",()=>{state.open=state.open===r.n?null:r.n;render();});m.appendChild(b);}
-    c.appendChild(m);
-    const b=el("div","body");
-    const kv=(k,v)=>{const p=el("p");p.appendChild(el("span","k",k));p.append(v);b.appendChild(p);};
-    if(train){if(r.points)kv("做法",r.points);if(r.fix)kv("原因",r.fix);}
-    else{
-      if(r.use)kv("什么时候用",r.use);
-      if(r.steps&&r.steps.length){b.appendChild(el("span","k","动作要点"));const o=el("ol");r.steps.forEach(x=>o.appendChild(el("li",null,x)));b.appendChild(o);}
-      if(r.errs&&r.errs.length){b.appendChild(el("span","k","常见错误"));const u=el("ul");r.errs.forEach(x=>u.appendChild(el("li",null,x)));b.appendChild(u);}
-      if(r.std&&r.std.length===3){b.appendChild(el("span","k","达标标准"));const g=el("div","std");["会做","会用","实战"].forEach((h,j)=>{const d=el("div");d.appendChild(el("b",null,h));d.append(r.std[j]);g.appendChild(d);});b.appendChild(g);}
-      if(r.pre&&r.pre.length){const p=el("p","pre");p.appendChild(el("span","k","先学"));r.pre.forEach(x=>p.appendChild(el("span","tag",x)));b.appendChild(p);}
-    }
-    if(r.videos&&r.videos.length)b.appendChild(videoP(r));
-    c.appendChild(b);
-    if(state.open===r.n&&r.motion&&r.motion.keys)c.appendChild(buildMotion(r));
-    list.appendChild(c);
-  });
-}
-function render(){
-  const manual=state.mode==="manual";
-  document.getElementById("mode-manual").setAttribute("aria-pressed",String(manual));
-  document.getElementById("mode-coach").setAttribute("aria-pressed",String(!manual));
-  document.getElementById("coachUI").hidden=manual;document.getElementById("subCoach").hidden=manual;
-  document.getElementById("subManual").hidden=!manual;document.getElementById("chapters").hidden=!manual;
-  document.getElementById("h1").textContent=manual?"散打基础训练手册":"散打技术库";
-  document.getElementById("eyebrow").textContent=manual?"金宝优大武术团 · 散打新人手册":"UTAR 散打 · 教练素材库";
-  if(manual){renderManual();return;}
-  const by=r=>rows.filter(x=>x.rating===r).length;
-  document.getElementById("tAll").textContent=rows.length;
-  document.getElementById("tA").textContent=by("A");
-  document.getElementById("tB").textContent=by("B");
-  document.getElementById("tC").textContent=by("C");
-  stopAnim();
-  const list=document.getElementById("list");list.replaceChildren();
-  if(!rows.length){list.appendChild(el("div","empty","还没有记录。把练过的动作告诉 Claude，它会评级后加进来。"));document.getElementById("count").textContent="";return;}
-  const shown=rows.filter(r=>(state.cat==="全部"||r.cat===state.cat)&&(state.rate==="全部"||r.rating===state.rate)&&(state.src==="全部"||r.src===state.src));
-  const nm=rows.filter(r=>r.videos&&r.videos.length).length;
-  document.getElementById("count").textContent=`显示 ${shown.length} / ${rows.length} 条 · ${nm} 条有示范视频`;
-  if(!shown.length){list.appendChild(el("div","empty","没有符合筛选的动作。"));return;}
-  shown.forEach(r=>{
-    const c=el("article","card");
-    c.appendChild(el("div","grade g"+r.rating,r.rating));
-    const t=el("div","title");
-    t.appendChild(el("span","num","#"+String(r.n).padStart(2,"0")));
-    t.appendChild(el("h2",null,r.name));
-    if(r.en)t.appendChild(el("span","en",r.en));
-    c.appendChild(t);
-    const m=el("div","meta");
-    m.appendChild(el("span","tag",r.cat));
-    m.appendChild(el("span","tag src",r.src));
-    if(r.level)m.appendChild(el("span","tag",r.level));
-    if(r.motion&&r.motion.keys){
-      const b=el("button","btn","看动作");b.type="button";b.id="mbtn-"+r.n;
-      b.setAttribute("aria-expanded",String(state.open===r.n));
-      b.addEventListener("click",()=>{state.open=state.open===r.n?null:r.n;render();});
-      m.appendChild(b);
-    }
-    c.appendChild(m);
-    const b=el("div","body");
-    if(r.points){const p=el("p");p.appendChild(el("span","k",r.rating==="训"?"做法":"要点"));p.append(r.points);b.appendChild(p);}
-    if(r.fix){const p=el("p");p.appendChild(el("span","k",r.rating==="训"?"原因":"散打"));p.append(r.fix);b.appendChild(p);}
-    if(r.videos&&r.videos.length)b.appendChild(videoP(r));
-    c.appendChild(b);
-    if(state.open===r.n&&r.motion&&r.motion.keys)c.appendChild(buildMotion(r));
-    list.appendChild(c);
-  });
-}
 
-/* ---------- data: snapshot first, then live Google Sheet (published CSV) ---------- */
-/* PUB = 「发布到网络」后得到的链接，去掉 /pubhtml 之后的部分，例如
-   https://docs.google.com/spreadsheets/d/e/2PACX-xxxx/pub  。留空就只用 data.json 快照。 */
-const PUB="https://docs.google.com/spreadsheets/d/e/2PACX-1vQIz4sEcWYxtaoND7H50k0LpOm0L-I8myMBKyG6fAvmmRt7Qb1VqpymFoUtOzQPfSHFOuOwni6X53o4/pub";
-const GID={tech:777000001,plan:1091268160,ex:1161487657,std:322071460,sample:911398581,rules:60643919,glo:189439053,cls:1898754689};
+/* ---------- 首页 ---------- */
+const FILES=[
+ ["iwuf-sanda-rules-2024.pdf","武术散打规则和裁判法（PDF）","IWUF 2024 官方规则全文，中英对照，59 页"],
+ ["iwuf-sanda-rules-lecture-2024.pptx","规则与裁判法讲解（PPT，12 MB）","IWUF 2024 裁判培训班讲义，附比赛照片"],
+ ["utar-sanda-progress.xlsx","空白进度表（Excel）","没有网络，或别的队伍想自己记录时用"],
+ ["maintenance-guide.pdf","维护与交接指南（PDF）","给负责人：怎么改内容、加动作、换届交接"]];
+function meBox(){
+  if(!me)return null;
+  const c=current(),box=h("section",{class:"me"});
+  if(c==null)box.append(h("h2",{},me.name+"，五章都过关了"),h("p",{},"继续练进阶拳法，把动作练到「实战」。"));
+  else{const g=gates(c),todo=g.all.filter(r=>!passed(me.v[r.id]));
+    box.append(h("h2",{},me.name+"，现在练"+CHAPTERS[c].name),h("p",{},"还差 "+todo.length+" 个关卡动作，点开看怎么练："),
+      h("div",{class:"chips"},todo.map(r=>h("a",{href:"#"+r.id},r.name))));}
+  box.append(h("div",{class:"links"},h("a",{href:"progress.html#"+encodeURIComponent(me.name)},"看完整进度"),h("button",{type:"button",onclick:forgetMe},"不是我")));
+  return box;}
+function viewHome(m){
+  const input=h("input",{class:"search",id:"q",type:"search",placeholder:"搜动作或术语，例如 接腿、teep","aria-label":"搜索动作或术语",autocomplete:"off"});
+  const body=h("div",{style:"display:contents"});
+  const paint=()=>{const q=input.value.trim();body.replaceChildren(...(q?searchResults(q):homeBody()));};
+  input.addEventListener("input",paint);
+  m.append(h("section",{class:"hello"},h("h1",{},"散打基础训练手册"),h("p",{},"从站架开始，一章一章练。一章的关卡动作全部到「会用」，就进下一章；其他动作可以之后慢慢补。")),input,body);
+  paint();}
+function homeBody(){
+  const cur=current(),out=[];
+  const b=meBox();if(b)out.push(b);
+  out.push(h("ol",{class:"path"},MAIN.map(c=>{const g=gates(c),n=ofCh(c).length,st=cleared(c)?"done":c===cur?"now":"";
+    return h("li",{class:st},h("a",{href:"#ch"+c},h("span",{class:"dot","aria-hidden":"true"},st==="done"?"✓":String(c)),
+      h("span",{},h("strong",{},CHAPTERS[c].name),h("small",{},"关卡："+g.all.map(r=>r.name.replace(/（.*?）/g,"")).join("、"))),
+      h("em",{},st==="done"?"已过关":st==="now"?"现在练 "+g.done.length+"/"+g.all.length:n+" 个动作")));})));
+  out.push(h("h2",{class:"sect"},"同时练"),h("div",{class:"also"},
+    h("a",{href:"#ch5"},h("strong",{},"体能与专项"),h("small",{},"三个级别，每级有晋级标准")),
+    h("a",{href:"#ch6"},h("strong",{},"进阶拳法"),h("small",{},ofCh(6).length+" 组组合拳，拳法过关后学"))));
+  out.push(h("h2",{class:"sect"},"上课前看"),h("div",{class:"also"},
+    h("a",{href:"#ch7"},h("strong",{},"比赛规则"),h("small",{},"怎么得分、什么不能做")),
+    h("a",{href:"#ch9"},h("strong",{},"一堂课流程"),h("small",{},"两小时怎么安排")),
+    h("a",{href:"#ch8"},h("strong",{},"术语表"),h("small",{},"看不懂的词在这里查"))));
+  out.push(h("h2",{class:"sect"},"资料下载"),h("ul",{class:"files"},FILES.map(f=>h("li",{},h("a",{href:f[0],download:true},h("span",{},f[1]),h("small",{},f[2]))))));
+  return out;}
+function searchResults(q){
+  const k=q.toLowerCase(),has=s=>(s||"").toLowerCase().includes(k);
+  const score=r=>has(r.name)||has(r.en)?0:has(r.use)?1:(r.steps||[]).some(has)?2:9;
+  const mv=rows.filter(r=>r.ch!==5).map(r=>[score(r),r]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1].ch-b[1].ch||a[1].ord-b[1].ord);
+  const terms=[];((levels.glossary||{}).sections||[]).forEach(s=>s.rows.forEach(r=>{if(has(r[0])||has(r[1]))terms.push(r);}));
+  const fit=rows.filter(r=>r.ch===5&&(has(r.name)||has(r.en)||Object.values(r.plan||{}).some(p=>p.some(x=>has(x[0])))));
+  const out=[];
+  if(mv.length)out.push(h("h2",{class:"sect"},"动作"),h("ul",{class:"hits"},mv.map(([,r])=>h("li",{},h("a",{href:"#"+r.id},h("strong",{},r.name),h("small",{},CHAPTERS[r.ch].name+(r.en?"，"+r.en:"")))))));
+  if(terms.length)out.push(h("h2",{class:"sect"},"术语"),h("ul",{class:"hits"},terms.map(t=>h("li",{},h("div",{},h("strong",{},t[0]),h("small",{},t[1]))))));
+  if(fit.length)out.push(h("h2",{class:"sect"},"体能与专项"),h("ul",{class:"hits"},fit.map(r=>h("li",{},h("a",{href:"#ch5"},h("strong",{},r.name),h("small",{},r.freq||""))))));
+  if(!out.length)out.push(h("p",{class:"empty"},"找不到「"+q+"」。换个说法，或试英文名。"));
+  return out;}
+
+/* ---------- 章节 ---------- */
+function viewChapter(m,c){
+  const C=CHAPTERS[c],items=ofCh(c),core=items.filter(r=>r.core);
+  const head=h("section",{class:"chhead"},h("h1",{},title(c)),h("p",{},C.intro));
+  if(core.length)head.append(h("p",{class:"gate"},cleared(c)?"这一章你已经过关。":"过关条件：下面 "+core.length+" 个金色编号的动作全部到「会用」。"+(me?"你已达标 "+gates(c).done.length+" 个。":"")));
+  m.append(head);
+  if(c===5)renderFitness(m,items);
+  else if(C.key)renderRules(m,C.key);
+  else if(!items.length)m.append(h("p",{class:"empty"},"这一章还没有内容。"));
+  else{
+    const list=h("div",{class:"moves"},items.map((r,i)=>move(r,i+1)));
+    const btn=h("button",{type:"button"},"全部展开");
+    btn.addEventListener("click",()=>{const all=[...list.children],open=all.some(d=>!d.open);all.forEach(d=>d.open=open);btn.textContent=open?"全部收起":"全部展开";});
+    m.append(h("div",{class:"tools"},h("span",{},items.length+" 个动作，按顺序学"),btn),list);}
+  const i=ORDER.indexOf(c),p=ORDER[i-1],n=ORDER[i+1];
+  m.append(h("nav",{class:"pager","aria-label":"上一章和下一章"},p!=null&&h("a",{href:"#ch"+p},h("small",{},"上一章"),CHAPTERS[p].name),n!=null&&h("a",{href:"#ch"+n},h("small",{},"下一章"),CHAPTERS[n].name)));}
+function move(r,no){
+  const d=h("details",{class:"mv",id:"m-"+r.id});
+  d.append(h("summary",{},h("span",{class:"no"+(r.core?" core":"")},String(no)),
+    h("span",{},h("h2",{},r.name,r.core&&h("span",{class:"tagcore"},"关卡")),r.use&&h("span",{class:"sum"},r.use),me&&(me.v[r.id]||(r.core&&r.id in me.v))&&lvl(me.v[r.id]))));
+  const fill=()=>{if(!d.dataset.f){d.dataset.f=1;d.append(moveBody(r));}};
+  if(opened.has(r.id)){fill();d.open=true;}
+  d.addEventListener("toggle",()=>{if(d.open){fill();opened.add(r.id);}else{opened.delete(r.id);if(d.querySelector(".motion"))stopAnim();}});
+  return d;}
+function moveBody(r){
+  const b=h("div",{class:"in"});
+  if(r.en)b.append(h("p",{class:"en"},r.en));
+  if(r.pre&&r.pre.length)b.append(h("div",{},h("h3",{},"先学会"),h("div",{class:"row"},r.pre.map(x=>{const t=findMove(x);return t?h("a",{class:"pill",href:"#"+t.id},x):h("span",{class:"pill"},x);}))));
+  if(r.motion&&r.motion.keys){const slot=h("div");const btn=h("button",{class:"btn",type:"button","aria-expanded":"false"},"看动作示意");
+    btn.addEventListener("click",()=>{const on=!slot.firstChild;stopAnim();document.querySelectorAll(".motion").forEach(x=>{const s=x.parentNode;s.previousSibling.setAttribute("aria-expanded","false");s.previousSibling.textContent="看动作示意";x.remove();});
+      if(on){slot.append(buildMotion(r));btn.textContent="收起动作示意";}btn.setAttribute("aria-expanded",String(on));});
+    b.append(h("div",{style:"display:flex;flex-direction:column;gap:10px;align-items:stretch"},btn,slot));btn.style.alignSelf="flex-start";}
+  if(r.steps&&r.steps.length)b.append(h("div",{},h("h3",{},"怎么做"),h("ol",{},r.steps.map(x=>h("li",{},x)))));
+  if(r.errs&&r.errs.length)b.append(h("div",{},h("h3",{},"常见错误"),h("ul",{class:"bad"},r.errs.map(x=>h("li",{},x)))));
+  if(r.std&&r.std.length===3&&r.std.some(Boolean)){const v=me&&me.v[r.id];
+    b.append(h("div",{},h("h3",{},"练到什么程度"),h("dl",{class:"goal"},["会做","会用","实战"].flatMap((k,i)=>[h("dt",{class:v===k?"me1":null},k,v===k&&h("span",{class:"at"},"我在这")),h("dd",{},r.std[i])]))));}
+  const vs=(r.videos||[]).filter(v=>yt(v.url));
+  if(vs.length)b.append(h("div",{},h("h3",{},"示范视频"),h("div",{class:"vid"},vs.map(v=>h("a",{href:v.url,target:"_blank",rel:"noopener"},v.title.replace(/^YouTube 搜索：/,"在 YouTube 搜 "))))));
+  b.append(h("div",{class:"row"},h("button",{class:"pill",type:"button",onclick:()=>share(r)},"分享这个动作")));
+  return b;}
+async function share(r){const url=location.origin+location.pathname+"#"+r.id;
+  if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title:r.name+" | UTAR 散打手册",url});}catch(e){}return;}
+  try{await navigator.clipboard.writeText(url);toast("链接已复制");}catch(e){prompt("复制这个链接",url);}}
+
+/* ---------- 规则、术语、一堂课 ---------- */
+function table(cols,rs){
+  /* 第一栏只是编号时，和第二栏合在一起，手机上不会单独占一行 */
+  if(cols.length>2&&rs.length&&rs.every(r=>/^\d+$/.test(r[0]))){cols=cols.slice(1);rs=rs.map(r=>[r[0]+"　"+(r[1]||""),...r.slice(2)]);}
+  return h("div",{class:"tbl"},h("table",{},h("thead",{},h("tr",{},cols.map(c=>h("th",{},c)))),
+  h("tbody",{},rs.map(r=>h("tr",{},cols.map((c,i)=>h("td",{"data-l":cols.length>2?c:null},r[i]||"")))))));}
+function renderRules(m,key){const R=levels[key];
+  if(!R){m.append(h("p",{class:"empty"},"内容载入中。"));return;}
+  (R.sections||[]).forEach((s,i)=>{
+    m.append(h("h2",{class:"sect"},s.title),h("article",{class:"block"+(i===0&&key==="sanda_rules"?" key":"")},s.intro&&h("p",{},s.intro),
+      s.cols.length===1?h("ol",{class:"rule-ol"},s.rows.map(r=>h("li",{},r[0]))):table(s.cols,s.rows)));});
+  if(R.source)m.append(h("p",{class:"note"},R.source));
+  if(key==="sanda_rules")m.append(h("ul",{class:"files"},FILES.slice(0,2).map(f=>h("li",{},h("a",{href:f[0],download:true},h("span",{},f[1]),h("small",{},f[2]))))));}
+
+/* ---------- 体能与专项 ---------- */
+function exList(rs){const X={};((levels.exercises||{}).items||[]).forEach(e=>X[e.name]=e);
+  return h("div",{},rs.map(([name,dose,tip])=>{const e=X[name];
+    return h("details",{class:"ex"},h("summary",{},h("span",{},h("strong",{},name),h("br"),dose&&h("span",{class:"dose"},dose),tip&&h("span",{class:"tip"},tip))),
+      h("div",{class:"how"},e&&e.en&&e.en!==name&&h("p",{class:"note"},e.en),e&&e.how&&e.how.length?h("ol",{},e.how.map(x=>h("li",{},x))):h("p",{class:"note"},"还没有动作说明。"),
+        e&&yt(e.video)&&h("a",{href:e.video,target:"_blank",rel:"noopener"},"在 YouTube 看示范")));}));}
+function renderFitness(m,items){
+  const N=["","一级","二级","三级"],L=levels["l"+lv];
+  m.append(h("div",{class:"lv",role:"group","aria-label":"级别"},[1,2,3].map(n=>h("button",{type:"button","aria-pressed":String(lv===n),onclick:()=>{lv=n;store.set("lv",String(n));refresh();}},(levels["l"+n]||{name:N[n]}).name.replace(/　/g," ")))));
+  if(L)m.append(h("article",{class:"block key"},h("p",{},L.goal),h("p",{class:"note"},"时长参考："+L.dur+(lv<3?"。达标比时间重要，本级全部达标并由教练确认，才进下一级。":""))));
+  ["体能","专项"].forEach(g=>{const its=items.filter(r=>r.group===g);if(!its.length)return;
+    m.append(h("h2",{class:"sect"},g));
+    its.forEach(r=>{const p=(r.plan||{})[N[lv]]||[];
+      m.append(h("article",{class:"block"},h("div",{},h("h3",{},r.name),r.freq&&h("p",{class:"note"},r.freq)),p.length?exList(p):h("p",{class:"note"},"这一级不练这一项。"),
+        r.why&&r.why.length&&h("ul",{class:"why"},r.why.map(x=>h("li",{},x)))));});});
+  if(L){m.append(h("h2",{class:"sect"},L.stdTitle||"晋级标准"),h("article",{class:"block"},table(["项目","标准"],L.std||[])));
+    if(L.period)m.append(h("h2",{class:"sect"},"按赛期调整"),h("article",{class:"block"},table(["时期","调整"],L.period)));
+    if(L.sample)m.append(h("h2",{class:"sect"},"示例课：上肢爆发 + 力量日"),h("article",{class:"block"},table(["内容","组 × 次","休息"],L.sample.map(r=>r.slice(1))),h("p",{class:"note"},"按顺序做：先爆发，再力量，最后核心和体能。重量按个人程度选。")));}
+  const ru=levels.rules;if(ru&&ru.items)m.append(h("h2",{class:"sect"},"安排原则（所有级别）"),h("article",{class:"block"},h("ol",{class:"rule-ol"},ru.items.map(x=>h("li",{},x)))));}
+
+/* ---------- 路由：#（首页）、#ch3（章节）、#t60（动作） ---------- */
+function route(){const k=location.hash.slice(1);let x;
+  if((x=/^ch(\d)$/.exec(k))&&CHAPTERS[x[1]])return{ch:+x[1]};
+  if(/^t\d+$/.test(k)){const r=rows.find(r=>r.id===k);if(r)return{ch:r.ch,move:r.ch===5?null:r.id};}
+  return{};}
+function buildNav(c){const n=$("nav");n.replaceChildren();
+  const grp={0:"技术",5:"同时练",7:"参考"};
+  [0,1,2,3,4,6,5,7,9,8].forEach(i=>{if(i===0)n.append(h("b",{},grp[0]));if(i===5)n.append(h("b",{},grp[5]));if(i===7)n.append(h("b",{},grp[7]));
+    n.append(h("a",{href:"#ch"+i,"aria-current":i===c?"page":null},label(i)));});
+  const a=n.querySelector("[aria-current]");if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.offsetWidth/2;}
+function draw(){stopAnim();const R=route(),m=$("main");m.replaceChildren();
+  document.body.classList.toggle("home",R.ch==null);
+  buildNav(R.ch);if(R.move)opened.add(R.move);
+  if(R.ch==null)viewHome(m);else viewChapter(m,R.ch);
+  const mv=R.move&&rows.find(r=>r.id===R.move);
+  document.title=(mv?mv.name+" | ":R.ch!=null?CHAPTERS[R.ch].name+" | ":"")+"UTAR 散打基础训练手册";return R;}
+function go(){const R=draw();const t=R.move&&$("m-"+R.move);if(t)t.scrollIntoView();else scrollTo(0,0);}
+/* 内容或进度更新后重画：保留捲动位置、展开的动作、正在打的搜索字 */
+function refresh(){if(!rows.length)return;const q=$("q"),v=q&&q.value,f=q&&document.activeElement===q,y=scrollY;
+  if(document.querySelector(".motion"))return;
+  draw();const n=$("q");if(n&&v){n.value=v;n.dispatchEvent(new Event("input"));}if(n&&f)n.focus({preventScroll:true});scrollTo(0,y);}
+const back={};let last=location.hash;
+if("scrollRestoration" in history)history.scrollRestoration="manual";
+let popped=false;addEventListener("popstate",()=>{popped=true;});
+addEventListener("scroll",()=>{back[location.hash]=scrollY;},{passive:true});
+addEventListener("hashchange",()=>{const y=popped&&!clicked?back[location.hash]:null;popped=false;clicked=false;opened.size>40&&opened.clear();
+  if(y!=null){draw();scrollTo(0,y);}else go();last=location.hash;});
+let clicked=false;document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
+  if(a.getAttribute("href")===(location.hash||"#")){e.preventDefault();go();return;}clicked=true;});
+$("goSearch").addEventListener("click",()=>{if(location.hash&&location.hash!=="#"){history.pushState(null,"",location.pathname);}go();$("q").focus();});
+
+/* ---------- 资料：先 data.json 快照，再读内容表最新内容 ---------- */
 function parseCSV(t){const out=[];let row=[],f="",q=false;
   for(let i=0;i<t.length;i++){const c=t[i];
     if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
@@ -540,17 +584,19 @@ function applyLive(T){
   if(T.cls)levels.class_flow=Object.assign({},levels.class_flow,{sections:sections(T.cls)});
   if(T.glo)levels.glossary=Object.assign({},levels.glossary,{sections:sections(T.glo,["术语","意思"])});
 }
+
+const FOOT="金宝优大武术团 UTAR Kampar Wushu Club";
 (async()=>{
-  const status=document.getElementById("status"),foot=document.getElementById("foot");
-  try{const d=await (await fetch("data.json",{cache:"no-cache"})).json();rows=d.techniques.sort((a,b)=>a.n-b.n);levels=d.levels;render();}
-  catch(e){status.textContent="手册载入失败，请稍后刷新。";}
-  foot.textContent="金宝优大武术团 UTAR Kampar Wushu Club · 新人基础训练手册";
-  if(!PUB)return;
-  const T={};
+  try{const d=await (await fetch("data.json",{cache:"no-cache"})).json();rows=d.techniques.sort((a,b)=>a.n-b.n);levels=d.levels;}
+  catch(e){$("main").replaceChildren(h("p",{class:"empty"},"手册载入失败。检查网络后刷新。"));return;}
+  loadMe();go();$("foot").textContent=FOOT;
+  if(!PUB)return;const T={};
   await Promise.all(Object.entries(GID).map(async([k,g])=>{try{T[k]=await csv(g);}catch(e){}}));
   if(!Object.keys(T).length)return;
-  try{applyLive(T);render();foot.textContent="金宝优大武术团 UTAR Kampar Wushu Club · 新人基础训练手册 · 内容已和教练的内容表同步";}catch(e){console.error(e);}
+  const was=JSON.stringify([rows,levels]);
+  try{applyLive(T);if(JSON.stringify([rows,levels])!==was)refresh();$("foot").textContent=FOOT+"。内容已和教练的内容表同步。";}catch(e){console.error(e);}
 })();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
